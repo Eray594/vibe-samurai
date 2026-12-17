@@ -281,6 +281,16 @@ export const EN = {
   'Wer am Boden liegt, dem hilft der andere auf: danebenstellen und E halten (Spieler #: Select / Ö). Der Lauf endet erst, wenn beide liegen.':
     'Whoever is down is helped up by the other: stand next to him and hold E (player #: Select / ;). The run only ends when both are down.',
   'Zu zweit spielen braucht Tastatur oder Gamepad – am Telefon geht es nicht.': 'Playing as two needs a keyboard or a gamepad – it does not work on a phone.',
+  // ---- stealth
+  'Schleichen': 'Stealth', 'Nachts ins Lager: töte den Hauptmann, ohne dass es jemand merkt': 'Into the camp by night: kill the commander without anyone noticing',
+  'Hauptmann': 'Commander', 'Verborgen': 'Hidden', 'Bemerkt': 'Noticed', 'Gejagt': 'Hunted',
+  'Nacht #': 'Night #', 'Wachen: #': 'Guards: #', 'Alarm: ja': 'Alarm: yes', 'Alarm: nein': 'Alarm: no', 'ALARM!': 'ALARM!',
+  'Töte den Hauptmann. Bleib ungesehen.': 'Kill the commander. Stay unseen.', 'Keine Wache darf übrig bleiben.': 'No guard may be left standing.',
+  'Nacht # geschafft': 'Night # done', '# getötet': '# killed', 'ungesehen': 'unseen', '#× Alarm': 'alarm ×#',
+  'Hauptmann gefallen': 'Commander down', 'Lager gefallen': 'Camp taken', 'Eine Leiche!': 'A body!',
+  'Gefallen in Nacht #': 'Fell in night #', 'Rekord: Nacht #': 'Record: night #', 'ungesehen: Nacht #': 'unseen: night #',
+  'Schleichen:': 'Stealth:', 'ducken ·': 'crouch ·', 'im Rücken einer Wache:': 'behind a guard:',
+  'lautloser Todesstoß': 'silent finishing blow', 'Kunai lenkt ab': 'kunai distracts',
 };
 
 /** Last resort for texts put together in ways not listed above: words that are safe to swap on their own. */
