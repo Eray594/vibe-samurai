@@ -33,6 +33,7 @@ const KEY = 'vibesamurai.journey', BEST = 'vibesamurai.best.journey';
 export const JOURNEY_VERSION = 1;
 const ARMLESS_T = 5;            // seconds without an arm to hold a weapon before the run is over
 const BREATH = 2.4;             // seconds between the last opponent falling and the road
+const EXT_IDLE = 20;            // another feature's place: seconds with nobody left to fight and no word from it, then it counts as won
 const WEATHER = ['dusk', 'rain', 'night'];
 const HONOR_STAGE = 20, HONOR_END = 400;
 const PRICE = { heal: 18, smoke: 12, treat: 28, sharp: 22, kunai: 40, temper: 45, offer: 35 };
@@ -414,7 +415,7 @@ export class Journey {
       this.armT += dt;
       if (this.armT > ARMLESS_T) { this.armT = 0; g.callout('WEHRLOS', null, 'crit'); P.inj.bleeding = 9; P.inj.blood = 0; return; }
     } else this.armT = 0;
-    if (ph === 'ext') { this.poll(); return; }
+    if (ph === 'ext') { this.poll(dt); return; }
     const n = this.extDone ? 0 : this.alive();
     if (ph === 'breath') {
       if (n) { this.phase = 'fight'; return; }
@@ -474,7 +475,7 @@ export class Journey {
     if (kind === 'camp' || kind === 'battle') {
       const h = this.outside(kind, node, rnd);
       if (h) { this.ext = h; this.phase = 'ext'; } else this.duel(node, rnd, 0.1);      // (the feature is not there, or could not: a fight like any other)
-    } else if (kind === 'duel') this.duel(node, rnd, node.gate ? 0.25 : 0);
+    } else if (kind === 'duel') { this.duel(node, rnd, node.gate ? 0.25 : 0); if (node.gate) call = 'Torwächter'; }
     else if (kind === 'ambush') this.ambush(node, rnd);
     else if (kind === 'skirmish') { this.wavesLeft = act ? 3 : 2; this.waveI = 0; this.waveN = 2 + (act ? 1 : 0); this.rnd = rnd; this.wave(); }
     else if (kind === 'shadow') this.shadow(node, rnd);
@@ -612,13 +613,15 @@ export class Journey {
    *   - onEnd(result) called once: result true / false, or { won, ghost }
    *   - fields on the feature, looked at every frame: won === true; or lost / failed / over === true (won as it then stands);
    *     ghost === true (stealth: never seen) pays a little more
+   *   - neither: once it had opponents (team 1) in the yard and none is left for EXT_IDLE seconds, it counts as won
+   * Lost with the player still standing: the place is passed without Mon and honour. The player going down ends the run as anywhere.
    * begin() returning false, or throwing, means "not possible here": the place becomes an ordinary duel.
    * Returns the handle that `poll` reads, or null.
    */
   outside(kind, node, rnd) {
     const g = this.game, f = kind === 'camp' ? g.stealth : g.battle, act = node.act;
     if (!f || typeof f.begin !== 'function') return null;
-    const h = { f, kind, done: false, won: false, ghost: false, stale: false };
+    const h = { f, kind, done: false, won: false, ghost: false, stale: false, seen: false, idle: 0 };
     const onEnd = (res) => {
       if (h.done) return;
       h.done = true;
@@ -633,14 +636,19 @@ export class Journey {
     return h;
   }
 
-  /** Has the other feature's place come to an end? */
-  poll() {
+  /**
+   * Has the other feature's place come to an end? (And so that a run can never hang on a feature that says nothing:
+   * once there were opponents and none has been left for EXT_IDLE seconds, the place counts as won.)
+   */
+  poll(dt) {
     const h = this.ext, f = h.f;
     if (!h.done) {
       const set = f.won === true || f.lost === true || f.failed === true || f.over === true;
-      if (h.stale) { if (!set) h.stale = false; return; }
-      if (!set) return;
-      h.done = true; h.won = f.won === true; h.ghost = h.won && f.ghost === true;
+      if (h.stale && !set) h.stale = false;
+      if (set && !h.stale) { h.done = true; h.won = f.won === true; h.ghost = h.won && f.ghost === true; }
+      else if (this.alive() > 0) { h.seen = true; h.idle = 0; }
+      else if (h.seen) { h.idle += dt; if (h.idle > EXT_IDLE) { h.done = true; h.won = true; } }
+      if (!h.done) return;
     }
     this.ext = null;
     this.extDone = true;
@@ -888,7 +896,12 @@ export class Journey {
   /** What the signs on the road mean: only those this road has. */
   legend() {
     let s = '';
-    for (const k in KINDS) if (this.road.nodes.some((n) => n.kind === k)) s += `<span class="${KINDS[k].fight ? 'fight' : 'calm'}"><i>${KINDS[k].glyph}</i>${KINDS[k].name}</span>`;
+    for (const k in KINDS) {
+      if (!this.road.nodes.some((n) => n.kind === k)) continue;
+      let name = KINDS[k].name;
+      if (k === 'nemesis') { try { const e = this.game.nemesis?.take?.(); if (e) name += `: ${e.name}`; } catch { /* just the word then */ } }
+      s += `<span class="${KINDS[k].fight ? 'fight' : 'calm'}"><i>${KINDS[k].glyph}</i>${esc(name)}</span>`;
+    }
     return s;
   }
 

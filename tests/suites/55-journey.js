@@ -535,6 +535,13 @@ check('Wunden bleiben: auch im nächsten Kampf', J.phase === 'fight' && Math.abs
   stealth.end({ won: true, ghost: true });
   for (let i = 0; i < 600 && J.phase !== 'road'; i += 10) { P.iframeT = 99; step(10); }
   check('Nachtlager gewonnen (gemeldet per Rückruf): weiter, auch wenn noch Wachen stehen, mit Zuschlag für „ungesehen“', J.phase === 'road' && J.trip.at === node.id && J.trip.mon === mon + 8 + 4 * node.act + 15, [J.phase, J.trip.mon - mon]);
+  // ---- a feature that never says anything: once its opponents are all down for a while, the place is won all the same
+  goto(node);
+  step(30);
+  killAll(); step(600);
+  check('Nachtlager: meldet das Feature nichts, läuft der Ort weiter, auch wenn alle liegen …', J.phase === 'ext' && foes().length === 0);
+  for (let i = 0; i < 1200 && J.phase !== 'road'; i += 10) { P.iframeT = 99; step(10); }
+  check('… aber nicht für immer: nach einer Weile ohne Gegner gilt er als gewonnen (kein Lauf bleibt hängen)', J.phase === 'road' && J.trip.at === node.id, J.phase);
   // ---- the battle, outcome by fields; stale fields from an earlier battle do not count
   battle.won = true; battle.over = true;
   node = goto(find('battle'));

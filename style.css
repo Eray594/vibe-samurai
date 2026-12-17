@@ -610,7 +610,8 @@ body.jr-open #help, body.jr-open #help-open, body.jr-open #prompt, body.jr-open 
   box-shadow: inset 0 0 50px rgba(0,0,0,0.55);
 }
 #journey .jr-map:empty { display: none; }
-#journey .jr-map svg { display: block; width: 100%; height: auto; max-height: 46vh; }
+#journey .jr-map svg { display: block; width: 100%; height: auto; max-height: 40vh; }
+@media (min-height: 560px) { #journey { padding-top: calc(var(--bar, 100px) + 8px); } }
 #journey .land path { fill: rgba(236,228,210,0.035); stroke: none; }
 #journey .land .hill { fill: none; stroke: rgba(236,228,210,0.13); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
 #journey .land .river { fill: none; stroke: rgba(140,170,200,0.10); stroke-width: 9; stroke-linecap: round; }
