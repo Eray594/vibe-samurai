@@ -316,11 +316,14 @@ function bake(src, paint) {
  * merged, baked), which shows as a hitch when a wave of opponents arrives; so each style is modelled once, and every
  * further fighter in it shares that geometry and only gets materials of its own (his skin, his face, his flash when hit).
  */
-const TEMPLATES = new WeakMap();
+const TEMPLATES = new WeakMap(), MODELLED = [];
+/** Every style modelled so far that has not been built as a skinned figure yet (for the game's prewarm: see buildSkin). */
+export const unskinned = () => MODELLED.filter((st) => !TEMPLATES.get(st).skin);
 export function buildParts(style) {
   const m = makeMaterials(style);
   let tpl = TEMPLATES.get(style);
   if (!tpl) {
+    MODELLED.push(style);
     const keyOf = new Map();
     for (const k in m) if (m[k].isMaterial) keyOf.set(m[k], k);
     const baked = model(style, m);
@@ -334,6 +337,66 @@ export function buildParts(style) {
     for (const [geo, key, cast] of tpl[n]) { const mesh = new THREE.Mesh(geo, m[key]); mesh.castShadow = cast; mesh.receiveShadow = true; g.add(mesh); }
   }
   return { parts: P, mats: m };
+}
+
+/**
+ * The same figure once more, as one mesh per material instead of one per material and body part: every vertex
+ * belongs to exactly one part, and the part's place is handed to the shader as a bone. It looks the same (the same
+ * geometry, the same materials) and costs a fifth of the draw calls, which is what decides how many fighters a
+ * machine can show at once. `mats` are the materials `buildParts` made for this fighter. The caller places the bones
+ * (`skeleton.update`) and the sphere used for culling.
+ */
+const SKIN_BONES = PART_NAMES.map(() => new THREE.Bone());
+const NO_UPDATE = () => {};
+export function buildSkin(style, mats) {
+  let tpl = TEMPLATES.get(style);
+  if (!tpl) { buildParts(style); tpl = TEMPLATES.get(style); }
+  if (!tpl.skin) {
+    const buckets = new Map();
+    PART_NAMES.forEach((n, bone) => {
+      for (const [geo, key, cast] of tpl[n]) {
+        let b = buckets.get(key);
+        if (!b) buckets.set(key, b = { list: [], count: 0, cast: false, col: false });
+        b.list.push([geo, bone]); b.count += geo.attributes.position.count; b.cast ||= cast; b.col ||= !!geo.attributes.color;
+      }
+    });
+    tpl.skin = [];
+    for (const [key, b] of buckets) {
+      const pos = new Float32Array(b.count * 3), nor = new Float32Array(b.count * 3), uv = new Float32Array(b.count * 2);
+      const col = b.col ? new Float32Array(b.count * 3) : null, idx = new Uint8Array(b.count * 4), wgt = new Uint8Array(b.count * 4);
+      let at = 0;
+      for (const [geo, bone] of b.list) {
+        const a = geo.attributes, c = a.position.count;
+        pos.set(a.position.array, at * 3); nor.set(a.normal.array, at * 3); uv.set(a.uv.array, at * 2);
+        if (col) col.set(a.color.array, at * 3);
+        for (let i = at; i < at + c; i++) { idx[i * 4] = bone; wgt[i * 4] = 255; }
+        at += c;
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      if (col) g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      g.setAttribute('skinIndex', new THREE.BufferAttribute(idx, 4));
+      g.setAttribute('skinWeight', new THREE.BufferAttribute(wgt, 4, true));
+      g.userData.shared = true;
+      tpl.skin.push([g, key, b.cast]);
+    }
+  }
+  const skeleton = new THREE.Skeleton(SKIN_BONES);
+  skeleton.computeBoneTexture();
+  const sphere = new THREE.Sphere(new THREE.Vector3(), 1.7);
+  const meshes = tpl.skin.map(([geo, key, cast]) => {
+    const mesh = new THREE.SkinnedMesh(geo, mats[key]);
+    mesh.bindMode = THREE.DetachedBindMode;      // (the bones are given in world space; the mesh itself never moves)
+    mesh.skeleton = skeleton;
+    mesh.boundingSphere = sphere;
+    mesh.matrixAutoUpdate = false;
+    mesh.updateMatrixWorld = NO_UPDATE;
+    mesh.castShadow = cast; mesh.receiveShadow = true;
+    return mesh;
+  });
+  return { meshes, skeleton, sphere };
 }
 
 function model(style, m) {

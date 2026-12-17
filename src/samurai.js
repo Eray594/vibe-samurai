@@ -6,7 +6,7 @@ import {
 } from './physics.js';
 import { Weapon, buildWeaponModel } from './weapons.js';
 import { Injuries } from './injury.js';
-import { buildParts, SHOULDER } from './figure.js';
+import { buildParts, buildSkin, SHOULDER, PART_NAMES as BONES } from './figure.js';
 import { L, POSTURE } from './combat.js';
 
 export const STAND_H = 0.98;
@@ -226,6 +226,9 @@ export class Samurai {
     this.parts = parts;
     this.mats = mats;
     for (const n of PART_NAMES) game.scene.add(parts[n]);
+    this.lod = null;             // the same figure as a few skinned meshes (see buildLod); shown instead of the parts when `lodOn`
+    this.lodOn = false;
+    if (!this.isPlayer && !this.human) this.buildLod();
 
     // intent written by controller (player input / AI)
     this.intent = {
@@ -1087,6 +1090,7 @@ export class Samurai {
       b.velocity.z += dir.z * speed * 0.35 * k + rand(-1, 1);
       b.angularVelocity.set(rand(-12, 12), rand(-12, 12), rand(-12, 12));
       const m = this.parts[n].clone();
+      if (this.lodOn) for (const c of m.children) c.visible = true;      // (the copy is of the part itself, not of what stands in for it)
       this.game.scene.add(m);
       meshes[n] = m;
       this.parts[n].visible = false;
@@ -1257,6 +1261,7 @@ export class Samurai {
     this.style = style;
     this.mats = mats;
     this.shadowOn = undefined;
+    if (this.lod) this.buildLod();
     if (armor != null) this.inj.armor = armor;
   }
 
@@ -1608,6 +1613,7 @@ export class Samurai {
    */
   freeze() {
     if (this.frozen || this.state !== 'ragdoll' || !this.ragBodies) return false;
+    this.setLod(false);
     const world = this.game.world, scene = this.game.scene;
     for (const c of this.ragConstraints) world.removeConstraint(c);
     for (const n in this.ragBodies) world.removeBody(this.ragBodies[n]);
@@ -1663,10 +1669,58 @@ export class Samurai {
     this.shadowOn = on;
     const each = (o) => { if (!o.isMesh) return; if (o.userData.cast === undefined) o.userData.cast = o.castShadow; o.castShadow = on && o.userData.cast; };
     for (const n of PART_NAMES) this.parts[n].traverse(each);
+    if (this.lod) for (const m of this.lod.meshes) each(m);
     this.weapon?.mesh.traverse(each);
   }
 
+  /**
+   * The figure a second time, as one skinned mesh per material (figure.js buildSkin): a fifth of the draw calls for
+   * the same picture. Both exist from the moment a fighter is made, so that changing from one to the other is a
+   * matter of flags and nothing is built in the middle of a fight. The game decides which is shown (updateLod).
+   */
+  buildLod() {
+    this.dropLod();
+    const lod = this.lod = buildSkin(this.style, this.mats), parts = this.parts, sk = lod.skeleton, te = sk.boneMatrices;
+    lod.own = [];
+    for (const n of PART_NAMES) for (const c of parts[n].children) if (c.isMesh) lod.own.push(c);
+    lod.sphere.center = parts.torso.position;      // (the very vector: wherever the body goes, the culling follows)
+    // each part is a bone: where it is, how it is turned (and the chest's breathing); a part that is gone has no size
+    sk.update = () => {
+      for (let i = 0; i < BONES.length; i++) {
+        const p = parts[BONES[i]], o = i * 16;
+        if (!p.visible) { for (let j = 0; j < 15; j++) te[o + j] = 0; te[o + 15] = 1; continue; }
+        const q = p.quaternion, s = p.scale, t = p.position;
+        const x2 = q.x + q.x, y2 = q.y + q.y, z2 = q.z + q.z;
+        const xx = q.x * x2, xy = q.x * y2, xz = q.x * z2, yy = q.y * y2, yz = q.y * z2, zz = q.z * z2, wx = q.w * x2, wy = q.w * y2, wz = q.w * z2;
+        te[o] = (1 - (yy + zz)) * s.x; te[o + 1] = (xy + wz) * s.x; te[o + 2] = (xz - wy) * s.x; te[o + 3] = 0;
+        te[o + 4] = (xy - wz) * s.y; te[o + 5] = (1 - (xx + zz)) * s.y; te[o + 6] = (yz + wx) * s.y; te[o + 7] = 0;
+        te[o + 8] = (xz + wy) * s.z; te[o + 9] = (yz - wx) * s.z; te[o + 10] = (1 - (xx + yy)) * s.z; te[o + 11] = 0;
+        te[o + 12] = t.x; te[o + 13] = t.y; te[o + 14] = t.z; te[o + 15] = 1;
+      }
+      sk.boneTexture.needsUpdate = true;
+    };
+    for (const m of lod.meshes) { m.visible = false; this.game.scene.add(m); }
+    this.lodOn = false;
+  }
+
+  /** Which of the two is drawn. */
+  setLod(on) {
+    if (!this.lod || this.lodOn === on) return;
+    this.lodOn = on;
+    for (const m of this.lod.own) m.visible = !on;
+    for (const m of this.lod.meshes) m.visible = on;
+  }
+
+  dropLod() {
+    if (!this.lod) return;
+    for (const m of this.lod.own) m.visible = true;
+    for (const m of this.lod.meshes) this.game.scene.remove(m);
+    this.lod.skeleton.dispose();
+    this.lod = null; this.lodOn = false;
+  }
+
   dispose() {
+    this.dropLod();
     this.thaw();
     if (this.state === 'ragdoll') this.removeRagdoll();
     else this.game.world.removeBody(this.core);

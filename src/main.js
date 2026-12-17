@@ -10,7 +10,7 @@ import { createWorld, FIXED_DT, pointVelocity, rand, clamp, dampFactor, RENDER, 
 import { Samurai } from './samurai.js';
 import { ZONE_NAMES } from './injury.js';
 import { WEAPONS, WEAPON_ORDER, Weapon, buildWeaponModel } from './weapons.js';
-import { buildParts, faceTextures } from './figure.js';
+import { buildParts, buildSkin, unskinned, faceTextures } from './figure.js';
 import { Arena } from './arena.js';
 import { CliffArena } from './cliffscape.js';
 import { BridgeArena } from './bridgescape.js';
@@ -166,6 +166,7 @@ class Game {
     this.acc = 0;
     this.camTarget = new THREE.Vector3(0, 1.4, 4);
     this.playerDownT = 0;
+    this.lodDist = 13;             // beyond this many metres from the camera a fighter is drawn as a few skinned meshes (0: always)
 
     const skin = SKINS.ronin;
     this.skin = skin.key;
@@ -219,6 +220,22 @@ class Game {
       const m = new THREE.Mesh(box, mat); m.castShadow = m.receiveShadow = true; tmp.add(m);
     }
     this.features.call('prewarm', tmp);
+    // every figure modelled above, by the game or by a feature, once more as it is drawn from afar (see Samurai.buildLod)
+    for (const st of this.skinned ? [...this.skinned] : (this.skinned = new Set(unskinned()))) {
+      const skin = buildSkin(st, buildParts(st).mats);
+      for (const m of skin.meshes) tmp.add(m);
+      undo.push(() => skin.skeleton.dispose());
+    }
+    {
+      // (the one material every shadow is drawn with is built anew whenever it goes from a skinned mesh to a plain one or
+      // back, for whatever it was last used on: with a texture or without, one-sided or two-sided. All eight cases in turn, here)
+      const mats = buildParts(ALLY_STYLE).mats, skin = buildSkin(ALLY_STYLE, mats), geo = skin.meshes[0].geometry;
+      const plain = (mat) => new THREE.Mesh(box, mat);
+      const skinned = (mat) => { const m = new THREE.SkinnedMesh(geo, mat); m.bindMode = THREE.DetachedBindMode; m.skeleton = skin.skeleton; return m; };
+      const kinds = [mats.cloth, mats.face, mats.paint, new THREE.MeshStandardMaterial({ color: 0x808080 })];
+      for (let i = 0; i <= kinds.length; i++) for (const m of i < kinds.length ? [plain(kinds[i]), skinned(kinds[i])] : [plain(kinds[0])]) { m.castShadow = true; tmp.add(m); }
+      undo.push(() => skin.skeleton.dispose());
+    }
     this.scene.add(tmp);
     undo.push(this.effects.prewarm());
     for (const o of [this.weather.rain, this.weather.snow]) { const v = o.visible; o.visible = true; undo.push(() => { o.visible = v; }); }
@@ -1018,7 +1035,8 @@ class Game {
       if (!k.dead || k.state !== 'ragdoll' || k.human) continue;
       k.deadT += dt;
       const pel = k.ragBodies?.pelvis;
-      if (!k.frozen && !froze && k.deadT > CORPSE_REST && pel && (k.fell || k.deadT > CORPSE_REST * 2.5 || Math.hypot(pel.velocity.x, pel.velocity.y, pel.velocity.z) < 0.25)) { froze = true; k.freeze(); k.setShadow(false); }
+      const rest = this.corpseRest ?? CORPSE_REST;      // (a mode with many bodies may let them come to rest sooner)
+      if (!k.frozen && !froze && k.deadT > rest && pel && (k.fell || k.deadT > rest * 2.5 || Math.hypot(pel.velocity.x, pel.velocity.y, pel.velocity.z) < 0.25)) { froze = true; k.freeze(); k.setShadow(false); }
       const stay = k.fell ? 12 : many ? CORPSE_STAY * 0.45 : CORPSE_STAY;
       if (k.deadT > stay && k !== this.replay.focus) {
         // into the ground, then gone
@@ -1781,6 +1799,21 @@ class Game {
     this.player.setShadow(true);
   }
 
+  /**
+   * Near the camera a fighter is drawn part by part, as ever; further away as a handful of skinned meshes that look
+   * the same (Samurai.buildLod). A metre of slack either way, so that nobody flickers between the two at the line.
+   */
+  updateLod() {
+    const cam = this.camera.position, far = this.lodDist;
+    for (const k of this.npcs) {
+      if (!k.lod || k.frozen) continue;
+      if (far <= 0) { if (!k.lodOn) k.setLod(true); continue; }
+      const p = k.parts.torso.position, lim = k.lodOn ? far - 1 : far + 1;
+      const on = (p.x - cam.x) ** 2 + (p.y - cam.y) ** 2 + (p.z - cam.z) ** 2 > lim * lim;
+      if (on !== k.lodOn) k.setLod(on);
+    }
+  }
+
   /** Run `fn` after `t` seconds of game time. */
   after(t, fn) { this.timers.push({ t, fn }); }
 
@@ -2010,7 +2043,7 @@ class Game {
         }
         if (this.ctl.lock === e) this.ctl.lock = null;
         this.corpses.push(e);
-        while (this.corpses.length > (this.mode === 'chaos' ? 6 : MAX_CORPSES)) this.removeNpc(this.corpses[0]);
+        while (this.corpses.length > (this.corpseCap ?? (this.mode === 'chaos' ? 6 : MAX_CORPSES))) this.removeNpc(this.corpses[0]);
       }
     }
   }
@@ -2258,10 +2291,14 @@ class Game {
 
   updateLabels() {
     const cam = this.camera, pp = this.player.getPos(_a);
+    // (a mode with a crowd shows only the name tags nearest the player: `labelMax` of them; the reach finds its own level)
+    const max = this.labelMax || 0, reach = max ? (this.labelR ??= 12) : 34;
+    let shown = 0;
     for (const k of this.npcs) {
       if (k.counted) continue;
       const show = k.state === 'active';
       let el = k.labelEl;
+      if (max && !el && (!show || k.parts.head.position.distanceToSquared(pp) > reach * reach)) continue;
       if (!el) {
         el = k.labelEl = document.createElement('div');
         el.className = 'tag ' + (k.team === 0 ? 'ally' : 'enemy');
@@ -2273,8 +2310,9 @@ class Game {
       const head = k.getHeadPos(_b);
       const dist = head.distanceTo(pp);
       const p = _c.copy(head).setY(head.y + 0.32).project(cam);
-      if (!show || p.z > 1 || dist > 34) { el.style.display = 'none'; continue; }
-      el.style.display = '';
+      if (!show || p.z > 1 || (dist > (max && k.team === 0 ? Math.min(reach, 5) : reach) && this.ctl.lock !== k && !(max && k.brain?.tele && k.brain.target === this.player))) { if (el.style.display !== 'none') el.style.display = 'none'; continue; }
+      shown++;
+      if (el.style.display !== '') el.style.display = '';
       el.style.transform = `translate(${(p.x * 0.5 + 0.5) * innerWidth}px, ${(-p.y * 0.5 + 0.5) * innerHeight}px) translate(-50%, -100%)`;
       el._bar.style.width = (clamp(k.posture / k.postureMax, 0, 1) * 100).toFixed(0) + '%';
       el.classList.toggle('broken', k.brokenT > 0);
@@ -2290,6 +2328,7 @@ class Game {
       }
       if (k.brain?.fearT > 0 !== el._fear) { el._fear = k.brain?.fearT > 0; el.classList.toggle('afraid', !!el._fear); }
     }
+    if (max) this.labelR = clamp(reach * (shown > max ? 0.95 : shown < max ? 1.04 : 1), 4, 34);
     const lock = this.ctl.lock, r = this.ui.reticle;
     if (lock && lock.state === 'active') {
       const p = _c.copy(lock.parts.torso.position).add(_b.set(0, 0.3, 0)).project(cam);
@@ -2535,6 +2574,7 @@ class Game {
     this.updateRun(dt);
 
     this.updateShadows(realDt);
+    this.updateLod();
     this.effects.update(dt);
     this.audio.update(dt, this);
     this.arena.update(realDt);
