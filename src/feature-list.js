@@ -7,6 +7,7 @@ import { Coop } from './coop.js';
 import { Shadow } from './shadow.js';
 
 import { Forge } from './forge.js';
+import { Journey } from './journey.js';
 
 export const FEATURES = [
   (game) => new Schools(game),
@@ -14,4 +15,5 @@ export const FEATURES = [
   (game) => new Coop(game),
   (game) => new Forge(game),
   (game) => new Shadow(game),
+  (game) => new Journey(game),
 ];
