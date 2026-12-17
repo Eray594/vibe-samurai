@@ -179,6 +179,7 @@ export class Menu {
       return `<div class="item${own ? ' own' : ''}"><div><b>${it.name}</b><span>${it.desc}</span></div>`
         + `<button data-key="${it.key}" ${own || P.honor < it.cost ? 'disabled' : ''}>${own ? 'Erworben' : it.cost + ' Ehre'}</button></div>`;
     }).join('');
+    this.game.features?.call('menu');
   }
 }
 

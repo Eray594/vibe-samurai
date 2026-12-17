@@ -271,6 +271,7 @@ export class PlayerController {
     this.finisher = null;
     k.postureMul = 1.5;
     this.runner.start('iai', def, { wind: 0.06, strike: def.swing.strike * 0.85, power: 1.35 + 0.55 * c, heavy: true }).home = this.homePose(def);
+    this.game.features.call('attack', k, this.runner.a, this);
     const fx = moving ? moveX : -Math.sin(this.yaw), fz = moving ? moveZ : -Math.cos(this.yaw);
     this.aim = this.pickAim(fx, fz);
     if (!this.aim) this.faceYaw = Math.atan2(-fx, -fz);
@@ -363,7 +364,7 @@ export class PlayerController {
       game.onFinisherStart(k, victim);
       return;
     }
-    const ms = MOVESETS[def.key];
+    const ms = game.features.ask('moveset', k, def) || MOVESETS[def.key];
     const st = STANCES[this.stance];
     let name, o = {};
     this.sprintAttack = false;
@@ -404,6 +405,7 @@ export class PlayerController {
     this.spend(o.heavy ? 0.15 : 0.1);
     const a0 = this.runner.start(name, def, o);
     a0.home = this.homePose(def);
+    game.features.call('attack', k, a0, this);
     if (this.plunge) a0.unblockable = true;
     // aim: lock target, else whoever stands in front of the stick / camera
     const fx = moving ? moveX : -Math.sin(this.yaw), fz = moving ? moveZ : -Math.cos(this.yaw);

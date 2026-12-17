@@ -133,7 +133,7 @@ export class AttackRunner {
       arcLerp(this.hand, a.from, a.wind, u);
       turn(this.bdir, a.fromDir, a.windDir, u);
       if (a.t >= a.windDur) {
-        if (holding && a.charge < 1) a.charge = Math.min(1, (a.t - a.windDur) / CHARGE_TIME);   // coiled, blade held back
+        if (holding && !a.noCharge && a.charge < 1) a.charge = Math.min(1, (a.t - a.windDur) / (a.chargeTime || CHARGE_TIME));   // coiled, blade held back
         else {
           if (a.charge > 0.5) a.heavy = true;
           a.power += 0.45 * a.charge;

@@ -673,7 +673,7 @@ class Game {
     let cutSide = 0;
     if (dctl) { const lp = _c.copy(point).sub(D.getPos(_a)).applyQuaternion(_q.copy(D.yawQuat()).invert()); cutSide = lp.x > 0.07 ? 1 : lp.x < -0.07 ? -1 : 0; }
     // the guard covers the side the blade is on; a cut on the other side can be stopped, but not deflected, and it costs
-    const wrongSide = !!dctl && this.settings.sideGuard && cutSide !== 0 && (dctl.blockSide || 1) !== cutSide && !A.atk?.thrust;
+    const wrongSide = !!dctl && this.settings.sideGuard && cutSide !== 0 && (dctl.blockSide || 1) !== cutSide && !A.atk?.thrust && !D.bothSides;
     const deflect = (D.isPlayer || D.human ? D.guardT < (D.deflectWindow ?? DEFLECT_WINDOW) : D.aiDeflect) && !wrongSide;
     const crush = !!A.atk?.unblockable && !deflect;        // a blow with everything behind it goes through a plain block
     const impact = clamp(s / 11, 0.3, 1.3) * w.def.postureDmg * (A.swingHeavy ? 1.5 : 1) * (A.postureMul || 1) * (A.momentum || 1)

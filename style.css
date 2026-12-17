@@ -417,3 +417,13 @@ body.cine::before, body.cine::after { height: 11vh; }
 body.cine #hud, body.cine #topbar, body.cine #labels, body.cine #callouts, body.cine #reticle, body.cine #kanji, body.cine #touch, body.cine #def-hud, body.cine #def-shop, body.cine #perks { opacity: 0; transition: opacity .2s; pointer-events: none; }
 body.cine #replay { z-index: 9; }
 body.cine #kanji, body.cine #death, body.cine #prompt { visibility: hidden; }
+
+/* ---- schools (src/schools.js): the section in the dōjō and the school next to the stance */
+#schools .item i { flex: none; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 20px; color: var(--muted); border: 1px solid rgba(190,150,96,0.25); }
+#schools .item.own i { color: var(--gold); }
+#schools .item.on i { color: var(--ink); border-color: var(--gold); background: rgba(190,150,96,0.16); }
+#schools .item span { display: block; }
+#schools .item .for { font-size: 11px; opacity: 0.8; margin-top: 2px; }
+#schools .item .unfit { font-size: 11px; color: #e7a49a; }
+#school-label { color: var(--gold); white-space: nowrap; }
+#school-label.off { opacity: 0.45; text-decoration: line-through; }
