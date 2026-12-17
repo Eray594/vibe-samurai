@@ -281,6 +281,21 @@ export const EN = {
   'Wer am Boden liegt, dem hilft der andere auf: danebenstellen und E halten (Spieler #: Select / Ö). Der Lauf endet erst, wenn beide liegen.':
     'Whoever is down is helped up by the other: stand next to him and hold E (player #: Select / ;). The run only ends when both are down.',
   'Zu zweit spielen braucht Tastatur oder Gamepad – am Telefon geht es nicht.': 'Playing as two needs a keyboard or a gamepad – it does not work on a phone.',
+  // ---- forge
+  'Schmiede': 'Forge', 'noch nichts geschmiedet': 'nothing forged yet',
+  'Bau dir deine eigene Klinge. Sie ist ein echter Körper: was du hier einstellst, führt sich danach auch so. Jeder Gewinn kostet etwas.':
+    'Build a blade of your own. It is a real body: what you set here is how it handles afterwards. Every gain costs something.',
+  'Länge': 'Length', 'Gewicht': 'Weight', 'Krümmung': 'Curvature', 'Griff': 'Grip',
+  'Reichweite': 'Reach', 'Schaden': 'Damage', 'Stich': 'Thrust', 'Führung': 'Control',
+  '# cm gesamt': '# cm overall', 'Zweihänder': 'two-handed', 'Einhänder': 'one-handed', 'ausgewogen': 'balanced',
+  'lang': 'long', 'kurz': 'short', 'schwer': 'heavy', 'leicht': 'light', 'stark gekrümmt': 'deeply curved', 'fast gerade': 'almost straight',
+  'langer Griff': 'long grip', 'kurzer Griff': 'short grip',
+  'Stichblatt': 'Guard', 'Rund': 'Round', 'Achteck': 'Octagon', 'Viereck': 'Square',
+  'Karmesin': 'Crimson', 'Indigo': 'Indigo', 'Schwarz': 'Black', 'Moos': 'Moss', 'Ocker': 'Ochre', 'Violett': 'Violet',
+  'Wie die Katana': 'Like the katana', 'Schmieden': 'Forge it', 'kostenlos': 'free', 'Neu schmieden': 'Forge anew', 'Umbenennen': 'Rename',
+  'Geschmiedet': 'Forged', 'Dir fehlen # Ehre': 'You are # honour short', 'Erst wieder aufstehen': 'Get back on your feet first',
+  'Entwurf – noch nicht geschmiedet': 'Draft – not forged yet',
+  'Eigene Klinge': 'Own blade', 'Eigene Klinge nehmen': 'take your own blade',
 };
 
 /** Last resort for texts put together in ways not listed above: words that are safe to swap on their own. */

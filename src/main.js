@@ -834,6 +834,7 @@ class Game {
     }
 
     // ---- raw severity from impact speed & weapon, then armour decides what gets through
+    if (kind !== 'blunt') raw *= (kind === 'thrust' ? def.thrustMul : def.cutMul) ?? 1;      // (a forged blade: curved for the cut, or straight for the point)
     if (attacker && attacker.team === 1 && k.isPlayer && !attacker.human) raw *= this.mode === 'chaos' ? 0.5 : 0.7;
     if (k.isPlayer && (attacker || w.thrower)?.team === 1) raw *= this.diff.dmg;
     if (this.mode === 'tutorial') raw *= k.isPlayer ? 0.1 : 0.25;                                             // a lesson, not a fight

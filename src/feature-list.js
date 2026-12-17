@@ -5,8 +5,11 @@ import { Schools } from './schools.js';
 import { Nemesis } from './nemesis.js';
 import { Coop } from './coop.js';
 
+import { Forge } from './forge.js';
+
 export const FEATURES = [
   (game) => new Schools(game),
   (game) => new Nemesis(game),
   (game) => new Coop(game),
+  (game) => new Forge(game),
 ];

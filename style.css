@@ -491,3 +491,38 @@ body.cine #nem-banner, body.choosing #nem-banner { opacity: 0; }
 #coop-note .no, body.touch #coop-note .yes { display: none; }
 body.touch #coop-note .no { display: inline; }
 body.touch #coop, body.touch #coop-ring { display: none; }
+/* ---- the swordsmith (src/forge.js): a section of the dōjō menu */
+#weapon-buttons button[hidden] { display: none; }
+#weapon-buttons button[data-weapon="forged"] .glyph { display: inline-block; font-family: var(--mincho); color: var(--gold); line-height: 13px; height: 13px; vertical-align: baseline; overflow: visible; }
+#weapon-buttons button[data-weapon="forged"] .name { display: none; margin-left: 6px; }
+@media (min-width: 1500px) { #weapon-buttons button[data-weapon="forged"] .name { display: inline; } }
+@media (max-width: 1499px) { #weapon-buttons.seven button { padding-left: 7px; padding-right: 7px; } }
+#forge { margin-bottom: 14px; }
+#forge-view { display: block; width: 100%; height: auto; aspect-ratio: 1032 / 176; border: 1px solid rgba(190,150,96,0.16); border-radius: 3px; background: radial-gradient(120% 160% at 50% 0%, #241c1b, #0e0b0c 78%); }
+#forge .facts { margin: 6px 0 8px; font-size: 12px; color: var(--muted); text-align: center; letter-spacing: .5px; min-height: 15px; }
+#forge .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 22px; align-items: start; }
+#forge .sliders label { display: grid; grid-template-columns: 70px 1fr 52px; margin: 0 0 9px; font-size: 13px; gap: 8px; height: 16px; }
+#forge .sliders label input { min-width: 0; margin: 0; height: 16px; }
+#forge .sliders label b { width: auto; font-size: 13px; white-space: nowrap; }
+#forge .stat { display: grid; grid-template-columns: 78px 1fr 46px; align-items: center; gap: 8px; font-size: 13px; margin: 0 0 9px; height: 16px; }
+#forge .stat .track { position: relative; height: 7px; background: rgba(0,0,0,0.55); border: 1px solid rgba(190,150,96,0.22); border-radius: 4px; }
+#forge .stat .track::after { content: ''; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--ink); opacity: .55; }
+#forge .stat .track i { display: block; height: 100%; width: 50%; border-radius: 3px; background: linear-gradient(90deg, #6a5230, var(--gold)); transition: width .12s; }
+#forge .stat em { font-style: normal; font-size: 12px; text-align: right; color: var(--muted); white-space: nowrap; }
+#forge .stat.up em { color: #9fc27a; }
+#forge .stat.down em { color: #e0705f; }
+#forge .stat.down .track i { background: linear-gradient(90deg, #5a2a24, #b3564a); }
+#forge .sliders label select { grid-column: 2 / 4; min-width: 0; padding: 1px 6px; height: 22px; margin: -3px 0; }
+#forge-name { flex: 1; min-width: 0; max-width: 220px; font: inherit; font-size: 13px; color: var(--ink); background: #0e0b0c; border: 1px solid var(--edge); border-radius: 3px; padding: 5px 8px; user-select: text; }
+#forge-name:focus { outline: none; border-color: var(--gold); }
+#forge .ito { display: flex; align-items: center; gap: 6px; font-size: 13px; height: 16px; margin: 0 0 9px; }
+#forge .ito span { width: 72px; }
+#forge .ito button { flex: none; width: 18px; height: 18px; padding: 0; border-radius: 50%; border: 1px solid rgba(236,228,210,0.3); }
+#forge .ito button.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--gold); }
+#forge .row label { flex: 1; margin: 0; font-size: 13px; }
+#forge .row { align-items: center; gap: 10px; margin-top: 9px; }
+#forge .cols + .row { padding-top: 10px; border-top: 1px solid rgba(190,150,96,0.14); margin-top: 2px; }
+#forge-note { flex: 1; font-size: 12px; color: var(--muted); }
+#forge-go { min-width: 150px; border-color: var(--blood); }
+#forge-go:disabled { border-color: var(--edge); }
+@media (max-width: 520px) { #forge .cols { grid-template-columns: 1fr; } }

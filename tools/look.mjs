@@ -60,6 +60,7 @@ const GROUPS = [
     ['dojo', DUEL + 'g.input.locked = false; step(2); g.menu.toggle(true);'],
     ['dojo-schools', DUEL + "g.progress.honor = 900; g.schools.buy('niten'); g.input.locked = false; step(2); g.menu.toggle(true); document.getElementById('schools').scrollIntoView({ block: 'center' });"],
     ['two-swords', DUEL + "g.progress.honor = 900; g.schools.buy('niten'); for (const e of [...g.npcs]) g.removeNpc(e); fresh(0,2); g.input.rmb = true; step(40); view(0.6,1.5,0.3, 0,1.1,2); step(1);"],
+    ['forge', DUEL + "g.progress.honor = 100; const F = g.forge; F.draft = { len: 0.6, weight: -0.5, sori: 0.8, grip: 0.3, tsuba: 1, ito: 3, name: 'Kotetsu' }; F.forge(); F.draft.len = -0.4; F.draft.weight = 0.7; F.fill(); F.refresh(); g.input.locked = false; step(2); g.menu.toggle(true); document.querySelector('#forge-head').scrollIntoView();"],
     ['death', "begin(); play('survival'); step(5); P.inj.wound('torso', 9, 'cut', 0); step(150);"],
     ['english-hud', DUEL + "g.i18n.set('en'); step(2); await new Promise((r) => setTimeout(r, 30));"],
     ['nemesis', NEM],

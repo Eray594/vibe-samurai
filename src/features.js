@@ -12,6 +12,7 @@
 //   ui()                         once, after the menus exist: build panels, add sections to game.menu.el
 //   prewarm(group)               once at load: add one of every model / material it will ever show to `group`,
 //                                so no shader is built and no texture uploaded in the middle of play
+//   menu()                       the dōjō menu (game.menu) was opened or redrawn: honour or purchases may have changed
 //   wipe()                       the player deletes all progress
 //   base()                       the player's base values were just rebuilt (Perks.reset, also mid-run through
 //                                Perks.rebase): put lasting bonuses back on top (game.perk, player.postureMax ...)
@@ -25,7 +26,6 @@
 //
 //   update(dt, liveDt, frame)    every frame (dt: game time, 0 while frozen; liveDt: real time, 0 while halted)
 //   keys(pressed)                keys pressed this frame; return true when the digits were used up
-//   menu()                       the dōjō menu (game.menu.el) was just refreshed: bring an own section up to date
 //   camera(dt)                   return true when it placed the camera itself
 //
 //   fighter(k, team, type)       someone was just spawned through game.spawnFighter
