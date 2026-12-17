@@ -72,7 +72,9 @@ const finish = (code) => {
   server.kill();
   process.exit(code);
 };
-setTimeout(() => { console.error('Zeitüberschreitung nach 20 Minuten.'); finish(3); }, 1200000).unref();
+// (the whole run may take this long; CI sets a longer limit than the 20 minutes that are plenty on a desk)
+const LIMIT_MIN = Number(process.env.LIMIT_MIN) || 20;
+setTimeout(() => { console.error(`Zeitüberschreitung nach ${LIMIT_MIN} Minuten.`); finish(3); }, LIMIT_MIN * 60000).unref();
 
 const prelude = readFileSync(join(ROOT, 'tests/prelude.js'), 'utf8');
 const BASE = `http://127.0.0.1:${port}/index.html`;
