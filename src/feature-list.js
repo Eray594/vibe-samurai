@@ -8,4 +8,8 @@ import { Schools } from './schools.js';
 export const FEATURES = [
   (game) => new Schools(game),
   (game) => new Nemesis(game),
+import { Coop } from './coop.js';
+
+export const FEATURES = [
+  (game) => new Coop(game),
 ];
