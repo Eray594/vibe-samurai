@@ -29,6 +29,8 @@ import { Defense } from './defense.js';
 import { DIFFS, Achievements, Daily, Tutorial } from './goals.js';
 import { Front, Touch } from './front.js';
 import { I18n } from './i18n.js';
+import { Features } from './features.js';
+import { FEATURES } from './feature-list.js';
 
 const MODES = {
   duel: { name: 'Duell', call: 'DUELL' },
@@ -106,6 +108,8 @@ class Game {
     this.fx = { chroma: 0, fovKick: 0 };
 
     this.time = 0;
+    this.modes = MODES;
+    this.features = new Features(this);
     this.world = createWorld();
     this.effects = new Effects(this.scene);
     this.effects.setPixelScale(innerHeight);
@@ -177,6 +181,7 @@ class Game {
     this.perks = new Perks(this);
     this.replay = new Replay(this);
     this.versus = new Versus(this);
+    for (const make of FEATURES) this.features.add(make(this));
     this.settings.apply();
 
     this.setupUI();
@@ -184,6 +189,7 @@ class Game {
     this.touch = new Touch(this);
     this.i18n = new I18n(this);
     this.front = new Front(this);
+    this.features.call('ui');
     this.refreshSkins();
     this.quality = new Quality(this);
     this.prewarm();
@@ -212,6 +218,7 @@ class Game {
     for (const mat of [new THREE.MeshStandardMaterial({ color: 0x808080 }), new THREE.MeshStandardMaterial({ color: 0x808080, side: THREE.DoubleSide }), new THREE.MeshBasicMaterial({ color: 0x808080 }), new THREE.MeshLambertMaterial({ color: 0x808080 })]) {
       const m = new THREE.Mesh(box, mat); m.castShadow = m.receiveShadow = true; tmp.add(m);
     }
+    this.features.call('prewarm', tmp);
     this.scene.add(tmp);
     undo.push(this.effects.prewarm());
     for (const o of [this.weather.rain, this.weather.snow]) { const v = o.visible; o.visible = true; undo.push(() => { o.visible = v; }); }
@@ -286,6 +293,7 @@ class Game {
       k.brain.cooldown = rand(0.2, 0.9);
     }
     this.npcs.push(k);
+    this.features.call('fighter', k, team, type);
     this.effects.dust(pos, 14);
     this.arena.stirPetals(pos.x, pos.z, 2);
     return k;
@@ -318,6 +326,8 @@ class Game {
 
   spawnWave(first = false) {
     const alive = this.livingEnemies;
+    const own = this.features.current;
+    if (own) { own.spawn?.(first); return; }      // a feature's mode fills the arena itself (and announces itself)
     if (this.mode === 'versus') {
       for (const e of [...this.npcs]) this.removeNpc(e);
       this.versus.spawn();
@@ -375,6 +385,7 @@ class Game {
     this.runOver = false;
     this.playerDownT = 0;
     this.defense.reset();
+    this.features.call('reset');
     if (this.mode === 'daily') this.daily.begin();
     this.spawnWave(true);
     if (this.mode === 'duel' && this.started && this.input.locked && this.settings.standoff) this.standoff.start(this.livingEnemies[0]);
@@ -391,6 +402,8 @@ class Game {
   /** The player fell in survival / chaos: the run is over, note the result and the best so far. */
   endRun() {
     this.runOver = true;
+    const own = this.features.current;
+    if (own?.endRun) { this.runResult = own.endRun({ wave: this.wave, kills: this.kills, time: Math.floor(this.runT) }) || ''; this.audio.taiko(1); this.front.refresh(); return; }
     const daily = this.mode === 'daily', byWave = this.waves || this.mode === 'defense';
     const key = daily ? 'vibesamurai.daily' : 'vibesamurai.best.' + this.mode;
     const now = { wave: this.wave, kills: this.kills, time: Math.floor(this.runT) };
@@ -413,6 +426,8 @@ class Game {
     this.runT += dt;
     const alive = this.livingEnemies.length;
     if (this.mode === 'defense') return;        // the defense keeps its own clock (see Defense.update)
+    const own = this.features.current;
+    if (own) { own.run?.(dt); return; }
     if (this.waves) {
       if (alive) return;
       if (!this.waveCleared && this.wave > 0) {
@@ -514,7 +529,11 @@ class Game {
 
   setMode(mode) {
     if (this.mode === 'versus' && mode !== 'versus') this.versus.stop();
+    const was = this.features.current, now = this.features.owner[mode] || null;
+    if (was && (was !== now || this.mode !== mode)) was.leave?.(this.mode);
+    const old = this.mode;
     this.mode = mode;
+    if (now && (was !== now || old !== mode)) now.enter?.(mode);
     this.ui.mode.textContent = MODES[mode].name;
     document.body.classList.toggle('sandbox', this.sandbox);
     document.body.dataset.playing = mode;
@@ -529,6 +548,8 @@ class Game {
   }
   /** How many of a side may be mid-attack at once. */
   maxTokens(team) {
+    const t = this.features.ask('tokens', team);
+    if (t !== undefined) return t;
     if (team === 0) return 2;
     if (this.mode === 'duel') return 1;
     if (this.mode === 'chaos') return Math.min(4, 2 + Math.floor(this.runT / 30));
@@ -663,6 +684,7 @@ class Game {
     w.body.applyImpulse(_cv);
     const mine = D.isPlayer || A.isPlayer;
     if (deflect) {
+      this.features.call('guard', D, A, 'deflect');
       D.aiDeflect = false;
       D.posture = Math.min(D.postureMax * 0.95, D.posture + POSTURE.deflector * impact);
       // the blade swept towards the cut as it lands (a pull of the mouse to that side): it is beaten away, not just stopped
@@ -695,6 +717,7 @@ class Game {
       if (broke) this.onGuardBroken(A, point);
     } else if (dctl && !crush && this.slips(D, A)) {
       // stepping off the line as it lands: the cut is led past, and he stumbles after it
+      this.features.call('guard', D, A, 'slip');
       const fwdA = A.forward(_a).clone();
       A.stagger(fwdA.multiplyScalar(3.2), A.getPos(_b).setY(1.3), 0.4, 0.9);
       if (A.brain) { A.brain.runner.cancel(); A.brain.recoilT = Math.max(A.brain.recoilT, 1.0); A.brain.comboLeft = 0; }
@@ -704,6 +727,7 @@ class Game {
       this.callout('INS LEERE GELENKT!', point, 'parry');
       this.ctl.counterT = 0.8;
     } else {
+      this.features.call('guard', D, A, 'block');
       if (dctl) dctl.chain = 0;
       if (wrongSide && s > 3) this.callout('FALSCHE SEITE', point, 'small');
       const broke = D.addPosture(POSTURE.block * impact);
@@ -823,7 +847,9 @@ class Game {
     const wasDead = k.dead;
     // a thrown knife has no weight behind it: on plates it rings and drops, in cloth and flesh it stays
     if (def.thrown && !def.arrow && k.inj.armorAt(zone) > 0.45) raw = 0;
+    raw = this.features.pass('damage', raw, k, attacker || w.thrower || null, zone, kind);
     const { sev, ev } = k.inj.wound(zone, raw, kind, def.armorMul ?? 1);
+    this.features.call('hit', k, attacker || w.thrower || null, sev, zone, kind, ev);
     const deflected = ev.includes('deflect');
     if (def.thrown) {
       w.dead = true;
@@ -1376,6 +1402,7 @@ class Game {
    * Otherwise: time slows and the next cut is a free counter.
    */
   onDodge(k, dir, ctl) {
+    this.features.call('dodge', k, false);
     if (this.time < this.perfectCd) return;
     const me = k.getPos(new THREE.Vector3());
     for (const f of this.fighters) {
@@ -1387,6 +1414,7 @@ class Game {
       const imminent = a.phase === 'strike' || (a.phase === 'wind' && a.windDur - a.t < 0.17);
       if (!imminent) continue;
       this.perfectCd = this.time + 0.7;
+      this.features.call('dodge', k, true);
       const point = f.weapon.worldPoint(f.weapon.ctrlLocal, new THREE.Vector3());
       if (a.thrust && (dir.x * dx + dir.z * dz) / d > 0.5) {
         // step on it
@@ -1772,6 +1800,7 @@ class Game {
   // ------------------------------------------------------------------ fighter events
   onSwing(k, heavy = false) {
     k.swingHeavy = !!heavy;
+    this.features.call('swing', k, heavy);
     // what the body is doing goes into the blade: forwards adds, giving ground takes away
     if (k.isPlayer || k.human) {
       const v = k.core.velocity, f = k.forward(_a), fwd = k.state === 'active' ? v.x * f.x + v.z * f.z : 0;
@@ -1935,6 +1964,7 @@ class Game {
   }
 
   onFighterDeath(k, point) {
+    this.features.call('death', k, point);
     if (!point) this.cryOut(k, 'death', 0.6);      // (bled out or burnt, not cut down: the blow has its own voice)
     k.dead = true;
     const where = point || k.getHeadPos(_c);
@@ -1970,6 +2000,7 @@ class Game {
           this.audio.sting?.('kill');
           if (!e.human) { this.progress.earn(10 * (e.kind?.rank ?? 1)); this.ach.add('kills'); }
           this.defense.onKill(e);
+          this.features.call('kill', e);
           if (this.perk.lifesteal && this.player.state === 'active') {
             const inj = this.player.inj;
             this.player.posture = 0;
@@ -2195,7 +2226,7 @@ class Game {
   handleKeys(frame) {
     const p = frame.pressed;
     if (!p.size) return;
-    const shop = this.defense.keys(p);            // in the build pause the digits buy, Enter / R start the wave
+    const shop = this.defense.keys(p) || !!this.features.ask('keys', p);            // in the build pause the digits buy, Enter / R start the wave
     if (p.has('KeyR') && !shop) this.callWave();
     if (p.has('KeyT')) this.callAlly();
     if (p.has('KeyM')) this.cycleMode();
@@ -2352,6 +2383,7 @@ class Game {
   // ------------------------------------------------------------------ camera
   updateCamera(dt) {
     if (this.versus.active) { this.versus.camera(dt); return; }
+    if (this.features.ask('camera', dt)) return;
     const P = this.player;
     const tgt = P.state === 'active'
       ? _a.copy(P.parts.torso.position).add(_b.set(0, 0.42, 0))
@@ -2480,9 +2512,11 @@ class Game {
     this.training.update(liveDt);
     this.tutorial.update(liveDt);
     this.defense.update(dt);
+    this.features.call('update', dt, liveDt, frame);
     this.weather.update(realDt);
     // sandbox: after going down the player is patched up and rises again
     const down = P.dead || (P.state === 'ragdoll' && !P.inj.canStand) || this.lost;
+    if (down && !this.playerDownT && liveDt > 0) this.features.call('down');
     this.playerDownT = down ? this.playerDownT + liveDt : 0;
     if (down && this.isRun && !this.runOver) this.endRun();
     if (!down && this.lost) this.playerDownT = 0;

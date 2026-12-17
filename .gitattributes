@@ -1,4 +1,3 @@
-# Startskripte brauchen feste Zeilenenden, egal auf welchem System geklont wird
-*.bat     text eol=crlf
-*.sh      text eol=lf
-*.command text eol=lf
+src/lang-en.js merge=union
+style.css merge=union
+src/feature-list.js merge=union

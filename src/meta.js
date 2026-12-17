@@ -94,6 +94,7 @@ export class Progress {
     } catch { /* no storage: nothing was kept anyway */ }
     this.game.front?.refresh();
     this.game.ach?.wipe();
+    this.game.features?.call('wipe');
     if (SKINS[this.game.skin]?.locked) this.game.setPlayerSkin('ronin');
     this.game.perks.reset();
   }

@@ -12,6 +12,17 @@ export class Front {
     const $ = (id) => document.getElementById(id);
     this.overlay = $('overlay');
     this.pauseEl = $('pause');
+    // modes that features bring along get their card here (the built-in ones are in the page itself)
+    const cards = $('mode-cards');
+    for (const key in game.modes) {
+      const c = game.modes[key].card;
+      if (!c || cards.querySelector(`[data-mode="${key}"]`)) continue;
+      const b = document.createElement('button');
+      b.className = 'mode-card'; b.dataset.mode = key;
+      b.innerHTML = `<i>${c.glyph}</i><b>${c.title}</b><span>${c.text}</span><small class="rec"></small>`;
+      const before = c.before && cards.querySelector(`[data-mode="${c.before}"]`);
+      cards.insertBefore(b, before || null);
+    }
     for (const b of document.querySelectorAll('#mode-cards .mode-card')) b.addEventListener('click', () => { if (!b.disabled) game.play(b.dataset.mode); });
     $('btn-main-settings').addEventListener('click', () => game.menu.toggle(true));
     for (const b of document.querySelectorAll('#diff-row [data-diff]')) b.addEventListener('click', () => { game.settings.set('diff', b.dataset.diff); this.refresh(); });
@@ -49,7 +60,7 @@ export class Front {
     };
     for (const b of document.querySelectorAll('#mode-cards .mode-card')) {
       const rec = b.querySelector('.rec');
-      if (rec) rec.innerHTML = text[b.dataset.mode] || '';
+      if (rec) rec.innerHTML = text[b.dataset.mode] ?? g.modes[b.dataset.mode]?.owner?.record?.(b.dataset.mode) ?? '';
       if (b.dataset.mode === 'tutorial') b.classList.toggle('hot', !g.tutorial.seen);
     }
     for (const b of document.querySelectorAll('#diff-row [data-diff]')) b.classList.toggle('active', b.dataset.diff === g.settings.diff);

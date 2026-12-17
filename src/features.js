@@ -1,0 +1,85 @@
+// Features: modes and systems that plug into the game without main.js having to know each of them.
+//
+// A feature is an object made with the game (`new Nemesis(game)`), listed in feature-list.js. Whatever of
+// the following it has is used; everything is optional. `game[feature.key]` is the feature itself.
+//
+//   key            short name; the feature is reachable as game[key]
+//   modes          { <modeKey>: { name, call, run?, card?: { glyph, title, text }, tokens? } }  modes it owns
+//                  (run: scored, death ends it; card: a card in the main menu; tokens: attackers at once)
+//
+//   ui()                         once, after the menus exist: build panels, add sections to game.menu.el
+//   prewarm(group)               once at load: add one of every model / material it will ever show to `group`,
+//                                so no shader is built and no texture uploaded in the middle of play
+//   wipe()                       the player deletes all progress
+//   record(mode)                 text for the record line on the mode's card in the main menu
+//
+//   enter(mode) / leave(mode)    a mode it owns was switched on / off (leave: take everything away again)
+//   reset()                      the arena is being reset (any mode): drop whatever was put into it
+//   spawn(first)                 owner only: fill the arena for its mode (instead of the built-in waves)
+//   run(dt)                      owner only, run modes: its own clock (instead of the built-in wave logic)
+//   endRun(now)                  owner only: the run is over; return the line shown on the death screen
+//
+//   update(dt, liveDt, frame)    every frame (dt: game time, 0 while frozen; liveDt: real time, 0 while halted)
+//   keys(pressed)                keys pressed this frame; return true when the digits were used up
+//   camera(dt)                   return true when it placed the camera itself
+//
+//   fighter(k, team, type)       someone was just spawned through game.spawnFighter
+//   swing(k, heavy)              a cut goes into its strike
+//   guard(D, A, how)             A's blow met D's guard: how = 'deflect' | 'slip' | 'block'
+//   damage(raw, k, attacker, zone, kind)   return the severity to use (a multiplier point for wounds)
+//   hit(k, attacker, sev, zone, kind, ev)  k was wounded (attacker may be null: a thrown thing, fire)
+//   dodge(k, perfect)            someone stepped out of a blow
+//   kill(e)                      an opponent (team 1) was counted as defeated
+//   death(k, point)              anyone died
+//   down()                       the player went down (once each time)
+//   tokens(team)                 return how many of that side may attack at once (or nothing)
+//
+// Rules for a feature (they are what keeps the game fluid): no object made per frame (keep scratch vectors),
+// no DOM write unless the text really changed, no material / geometry / texture made after load that prewarm
+// did not show, and everything it puts into the scene, the physics world or the page is gone after reset().
+
+export class Features {
+  constructor(game) {
+    this.game = game;
+    this.list = [];
+    this.owner = Object.create(null);      // mode key → the feature that owns it
+    this.cache = Object.create(null);      // hook name → the features that have it
+  }
+
+  add(f) {
+    this.list.push(f);
+    this.cache = Object.create(null);
+    if (f.key && this.game[f.key] === undefined) this.game[f.key] = f;
+    for (const key in f.modes || {}) { this.owner[key] = f; this.game.modes[key] = { ...f.modes[key], owner: f }; }
+    return f;
+  }
+
+  having(name) {
+    let l = this.cache[name];
+    if (!l) { l = this.cache[name] = this.list.filter((f) => typeof f[name] === 'function'); }
+    return l;
+  }
+
+  /** Tell every feature that listens. */
+  call(name, a, b, c, d, e, f) {
+    const l = this.cache[name] || this.having(name);
+    for (let i = 0; i < l.length; i++) l[i][name](a, b, c, d, e, f);
+  }
+
+  /** The first answer that is one (not undefined, null or false). */
+  ask(name, a, b, c, d) {
+    const l = this.cache[name] || this.having(name);
+    for (let i = 0; i < l.length; i++) { const r = l[i][name](a, b, c, d); if (r !== undefined && r !== null && r !== false) return r; }
+    return undefined;
+  }
+
+  /** A value handed through every feature in turn; each returns what it makes of it. */
+  pass(name, value, a, b, c, d) {
+    const l = this.cache[name] || this.having(name);
+    for (let i = 0; i < l.length; i++) { const r = l[i][name](value, a, b, c, d); if (typeof r === 'number' && Number.isFinite(r)) value = r; }
+    return value;
+  }
+
+  /** The feature that owns the mode being played, if any. */
+  get current() { return this.owner[this.game.mode] || null; }
+}

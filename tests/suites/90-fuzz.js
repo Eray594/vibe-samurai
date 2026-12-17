@@ -33,7 +33,9 @@ const hammer = (mode, frames) => {
   check(`Zufallseingaben im Modus „${mode}“: nichts bricht`, bad === '', `${bad} · SEED=${seed0}`);
   check(`… und der Modus ist noch derselbe`, g.mode === mode, g.mode);
 };
-for (const mode of ['duel', 'skirmish', 'survival', 'chaos', 'versus', 'training', 'defense', 'daily', 'tutorial']) hammer(mode, mode === 'chaos' ? 700 : 1000);
+// (modes that features bring along are hammered like the built-in ones)
+const EXTRA = Object.keys(g.modes).filter((m) => g.modes[m].owner);
+for (const mode of ['duel', 'skirmish', 'survival', 'chaos', 'versus', 'training', 'defense', 'daily', 'tutorial', ...EXTRA]) hammer(mode, mode === 'chaos' ? 700 : 1000);
 
 // ---- leaving modes leaves nothing behind
 if (g.mainMenu || !g.started) { g.started = true; g.input.locked = true; }
@@ -44,7 +46,7 @@ check('Nach allen Modi: die Szene ist nicht gewachsen', g.scene.children.length 
 await new Promise((r) => setTimeout(r, 1400));          // callouts take themselves away after a good second of real time
 check('Nach allen Modi: keine verwaisten Namensschilder oder Meldungen', $('labels').children.length <= g.npcs.length && $('callouts').children.length === 0, [$('labels').children.length, $('callouts').children.length]);
 check('Nach allen Modi: Tafeln der anderen Modi sind zu', !visible($('def-hud')) && !visible($('def-shop')) && !visible($('tutor')) && !visible($('drill')));
-for (let r = 0; r < 3; r++) for (const mode of ['defense', 'survival', 'tutorial', 'daily', 'versus', 'training', 'chaos', 'duel']) { play(mode); step(3); }
+for (let r = 0; r < 3; r++) for (const mode of ['defense', 'survival', 'tutorial', 'daily', 'versus', 'training', 'chaos', ...EXTRA, 'duel']) { play(mode); step(3); }
 step(30);
 check('Dreimal reihum durch alle Modi: weiterhin nichts zurückgeblieben', g.world.bodies.length === baseBodies && sane() === '', [g.world.bodies.length, baseBodies, sane()]);
 g.composer.render = realRender; step(3);
