@@ -147,7 +147,7 @@ function buildSword(g, def, bladeMat) {
   habaki.position.y = 0.018;
   g.add(habaki);
   const tr = 0.03 + def.bladeW * 0.4;
-  g.add(shadowed(new THREE.Mesh(new THREE.CylinderGeometry(tr, tr, 0.008, 18), MAT.iron)));
+  g.add(shadowed(new THREE.Mesh(new THREE.CylinderGeometry(tr, tr, 0.008, def.tsubaSides ?? 18, 1, false, def.tsubaTurn ?? 0), MAT.iron)));
   const tsuka = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, def.gripLen, 8), MAT.same));
   tsuka.scale.set(1, 1, 0.75);
   tsuka.position.y = -def.gripLen / 2;
@@ -255,6 +255,17 @@ export function buildWeaponModel(def, bladeMat = MAT.steel) {
   const out = new THREE.Group();
   for (const [geo, mat, cast, recv] of tpl) { const mesh = new THREE.Mesh(geo, mat === BLADE ? bladeMat : mat); mesh.castShadow = cast; mesh.receiveShadow = recv; out.add(mesh); }
   return out;
+}
+
+/**
+ * A weapon whose shape was changed (forged anew, while the game stands still): its model is forgotten and taken out of
+ * the graphics card. Only for a key whose every picture the caller rebuilds; all other weapons keep theirs for good.
+ */
+export function forgetWeaponModel(key) {
+  const tpl = MODELS.get(key);
+  if (!tpl) return;
+  for (const [geo] of tpl) geo.dispose();
+  MODELS.delete(key);
 }
 
 /** Collision shapes, tagged so a hit with the shaft or grip counts as a blunt knock, not a cut. */

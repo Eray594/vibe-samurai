@@ -56,6 +56,7 @@ const GROUPS = [
     ['versus', "begin(); play('versus'); step(60);"],
     ['pause', DUEL + 'g.input.locked = false; step(3);'],
     ['dojo', DUEL + 'g.input.locked = false; step(2); g.menu.toggle(true);'],
+    ['forge', DUEL + "g.progress.honor = 100; const F = g.forge; F.draft = { len: 0.6, weight: -0.5, sori: 0.8, grip: 0.3, tsuba: 1, ito: 3, name: 'Kotetsu' }; F.forge(); F.draft.len = -0.4; F.draft.weight = 0.7; F.fill(); F.refresh(); g.input.locked = false; step(2); g.menu.toggle(true); document.querySelector('#forge-head').scrollIntoView();"],
     ['death', "begin(); play('survival'); step(5); P.inj.wound('torso', 9, 'cut', 0); step(150);"],
     ['english-hud', DUEL + "g.i18n.set('en'); step(2); await new Promise((r) => setTimeout(r, 30));"],
   ] },

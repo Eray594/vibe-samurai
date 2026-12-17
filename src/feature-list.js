@@ -2,5 +2,8 @@
 // a line of its own (so that two branches adding one each merge without a conflict).
 // A list entry is a function that makes the feature from the game.
 
+import { Forge } from './forge.js';
+
 export const FEATURES = [
+  (game) => new Forge(game),
 ];
