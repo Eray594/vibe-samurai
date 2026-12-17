@@ -237,6 +237,16 @@ export const EN = {
   'Rauchbombe': 'Smoke bomb', '· wer nichts sieht, greift nicht an · ein Treffer auf Benommene:': '· who cannot see does not attack · a hit on a dazed opponent:', 'Haltung bricht': 'breaks his posture',
   'Wolkengipfel: Gegner über die': 'Cloud Peak: knock opponents over the', 'offene Kante': 'open edge', 'stoßen · die': '· strike the', 'Glocke': 'bell',
   'schlagen: alle in der Nähe taumeln': 'and everyone near it staggers',
+
+  // ---- schools
+  'Schule': 'School', 'Waffen': 'Weapons', 'Gewählt': 'Chosen', 'Wählen': 'Choose',
+  'Eine Schule ändert, wie du kämpfst, und jede hat ihren Preis. Du kämpfst immer in genau einer.': 'A school changes how you fight, and each has its price. You always fight in exactly one.',
+  'Wirkt mit der Waffe in deiner Hand nicht': 'Has no effect with the weapon in your hand', 'Die Schule wirkt mit dieser Waffe nicht': 'The school has no effect with this weapon',
+  'Ein Schwert, ein Hieb: der Kampf, wie du ihn kennst. Kein Gewinn, kein Preis': 'One sword, one cut: the fight as you know it. No gain, no price',
+  'Gewinn: Iai lädt schneller; der erste Hieb aus der Ruhe und der Hieb nach perfektem Ausweichen kommen schneller und schneiden tiefer. Preis: jeder weitere Hieb einer Kette verliert an Kraft': 'Gain: iai charges faster; the first cut out of stillness and the cut after a perfect dodge come quicker and bite deeper. Price: every further cut in a chain loses force',
+  'Gewinn: Stiche reichen weiter, sind schneller zurück und kosten abgewehrt weniger Haltung; eigene Folge Stich, Feger, Stich. Preis: Feger mit der Stange treffen schwächer, Hiebe mit Schwertern sind langsamer': 'Gain: thrusts reach further, come back quicker and cost less posture when deflected; its own order of thrust, sweep, thrust. Price: sweeps with the pole hit weaker, cuts with swords are slower',
+  'Gewinn: ein Wakizashi in der linken Hand. Die Deckung hält beide Seiten, das Abwehrfenster ist weiter, jedem Hieb folgt ein schneller Schnitt der Linken. Preis: jeder Hieb hat weniger Wucht, kein aufgeladener schwerer Hieb': 'Gain: a wakizashi in the left hand. The guard holds both sides, the deflection window is wider, a quick cut of the left follows every blow. Price: every blow has less weight behind it, no charged heavy blow',
+  'Gewinn: der schwere Hieb lädt schneller, jeder Hieb drückt härter auf die Haltung. Preis: du gehst langsamer und brauchst nach jedem Hieb länger zurück in die Deckung': 'Gain: the heavy blow charges faster, every blow bears harder on the posture. Price: you walk slower and take longer to get back into the guard after each blow',
 };
 
 /** Last resort for texts put together in ways not listed above: words that are safe to swap on their own. */

@@ -1334,13 +1334,14 @@ export class Samurai {
       if (this.offHanded) handL = w.worldPoint(w.handR);        // sword arm gone: the left hand takes the grip
       else {
         handR = w.worldPoint(w.handR);
-        if (w.def.twoHanded && !this.severed.has('fArmL') && this.inj.parts.armL < 1) handL = w.worldPoint(w.handL);
+        if (w.def.twoHanded && !this.leftHand && !this.severed.has('fArmL') && this.inj.parts.armL < 1) handL = w.worldPoint(w.handL);
       }
     }
     if (!handR) handR = this.localToWorld(L(0.25 + up, 0.12 + up + hangY + Math.abs(swing) * 0.25, 0.12 - swing), new THREE.Vector3());
     // a free hand goes to a bad body wound
     if (this.hang && !this.severed.has('fArmL')) handL = new THREE.Vector3(this.hang.x - this.hang.nz * 0.2, this.hang.top + 0.02, this.hang.z + this.hang.nx * 0.2);   // gripping the edge
     else if (this.aimT > 0 && !this.severed.has('fArmL')) handL = this.localToWorld(L(-0.12, 0.46, 0.56), new THREE.Vector3());   // bow / gun raised
+    if (!handL && this.leftHand) handL = this.localToWorld(this.leftHand, this.leftHandW || (this.leftHandW = new THREE.Vector3()));      // a second blade is carried in it (schools.js)
     if (!handL) handL = this.localToWorld(this.inj.parts.torso > 0.45 ? L(-0.06, 0.2 + hangY, 0.2) : L(-0.27 - up, 0.16 + up + hangY + Math.abs(swing) * 0.25, 0.1 + swing), new THREE.Vector3());
     const poleR = T.b.copy(T.right).multiplyScalar(0.7).add(T.e.set(0, -0.7, 0)).addScaledVector(T.back, 0.3);
     solveTwoBone(shR, handR, ARM.upper, ARM.fore, poleR, T.mid, T.end);

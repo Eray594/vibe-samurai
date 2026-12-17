@@ -2,5 +2,8 @@
 // a line of its own (so that two branches adding one each merge without a conflict).
 // A list entry is a function that makes the feature from the game.
 
+import { Schools } from './schools.js';
+
 export const FEATURES = [
+  (game) => new Schools(game),
 ];

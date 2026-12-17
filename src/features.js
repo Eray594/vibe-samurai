@@ -23,9 +23,13 @@
 //
 //   update(dt, liveDt, frame)    every frame (dt: game time, 0 while frozen; liveDt: real time, 0 while halted)
 //   keys(pressed)                keys pressed this frame; return true when the digits were used up
+//   menu()                       the dōjō menu (game.menu.el) was just refreshed: bring an own section up to date
 //   camera(dt)                   return true when it placed the camera itself
 //
 //   fighter(k, team, type)       someone was just spawned through game.spawnFighter
+//   moveset(k, def)              return the moveset (shaped like MOVESETS[key]) a human fighter cuts from, or nothing
+//   attack(k, a, ctl)            a human fighter just began a cut: `a` is the running attack and may be changed (windDur,
+//                                strikeDur, recoverDur, power, heavy, noCharge: no charged blow, chargeTime: seconds to charge)
 //   swing(k, heavy)              a cut goes into its strike
 //   guard(D, A, how)             A's blow met D's guard: how = 'deflect' | 'slip' | 'block'
 //   damage(raw, k, attacker, zone, kind)   return the severity to use (a multiplier point for wounds)
@@ -35,6 +39,11 @@
 //   death(k, point)              anyone died
 //   down()                       the player went down (once each time)
 //   tokens(team)                 return how many of that side may attack at once (or nothing)
+//
+// Fields on a fighter that a feature may set (the fighter itself never does):
+//   k.leftHand     a point in the fighter's own frame (as POSES in combat.js) the left hand goes to instead of the
+//                  long grip or hanging free: something is carried in it (the second sword of schools.js)
+//   k.bothSides    his guard has no wrong side (main.js guardHit)
 //
 // Rules for a feature (they are what keeps the game fluid): no object made per frame (keep scratch vectors),
 // no DOM write unless the text really changed, no material / geometry / texture made after load that prewarm
