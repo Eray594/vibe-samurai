@@ -26,3 +26,4 @@ _site/
 
 # Bilder von tools/look.mjs
 .look/
+.claude/worktrees/
