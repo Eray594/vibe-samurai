@@ -411,3 +411,16 @@ check('Der Knopf in der Leiste nimmt sie auch', P.weapon.def.key === 'forged' &&
 }
 g.progress.wipe(); step(5);
 check('Am Ende ist alles an seinem Platz', sane() === '' && !WEAPONS.forged && localStorage.getItem(KEY) === null, sane());
+
+// ---- a forged blade in somebody else's hand (what a shadow duel asks for)
+{
+  play('duel'); g.standoff.cancel(); step(5); fresh(0, 6);
+  const e = dummy('ronin', V(0, 0, -3).clone()); step(5);
+  const other = { len: 0.5, weight: 0.2, sori: -0.3, grip: 0.1, tsuba: 0, ito: 1, name: 'Fremd' };
+  check('Ein Gegner bekommt eine fremde geschmiedete Klinge in die Hand', g.forge.applyTo(e, other) === true && e.weapon.def.key === 'forgedFoe', e.weapon.def.key);
+  step(120);
+  check('… und steht damit sicher', sane() === '' && e.state === 'active', sane());
+  check('Unsinn als Bauplan wird abgelehnt, ohne etwas zu ändern', g.forge.applyTo(e, null) === false && g.forge.applyTo(null, other) === false && e.weapon.def.key === 'forgedFoe');
+  if (g.forge.spec) { check('Der eigene Bauplan gibt ihm die Klinge des Spielers', g.forge.applyTo(e, g.forge.spec) && e.weapon.def.key === 'forged', e.weapon.def.key); }
+  play('duel'); g.standoff.cancel(); step(5);
+}

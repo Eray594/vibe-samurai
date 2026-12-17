@@ -169,6 +169,23 @@ export class Forge {
     delete WEAPONS[key];
   }
 
+  /**
+   * Put a forged blade into somebody else's hand (a shadow fights with the sword of the one it was taken from).
+   * The player's own blade is simply shared; another one is built here, which is why this belongs to the moment
+   * the yard is filled and never to the middle of a fight.
+   */
+  applyTo(k, spec) {
+    if (!k || !spec || typeof spec !== 'object' || k.state !== 'active') return false;
+    const s = forgeSpec(spec);
+    let key = 'forged';
+    if (!this.def || !sameSpec(s, this.spec)) {
+      key = 'forgedFoe';
+      if (!this.foe || !sameSpec(s, this.foe)) { this.install(key, s); this.foe = s; }
+    }
+    k.setWeapon(key);
+    return true;
+  }
+
   // ------------------------------------------------------------------ the player's blade
   get holding() { return this.game.player?.weapon?.def.key === 'forged'; }
   /** What forging the draft would cost right now (0: the first one, or only a new name). */
