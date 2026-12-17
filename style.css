@@ -427,3 +427,41 @@ body.cine #kanji, body.cine #death, body.cine #prompt { visibility: hidden; }
 #schools .item .unfit { font-size: 11px; color: #e7a49a; }
 #school-label { color: var(--gold); white-space: nowrap; }
 #school-label.off { opacity: 0.45; text-decoration: line-through; }
+/* ---- nemesis: the name tag of one who has beaten you, the banner when he walks in, the list in the dōjō */
+.tag.nemesis .nm { opacity: .95; color: #ffb9a6; white-space: nowrap; margin: 0 -70px; }
+.tag.nemesis .nm b { display: block; font-family: var(--mincho); font-weight: 900; font-size: 16px; line-height: 1; color: #e8463a; text-shadow: 0 0 6px #000, 0 0 2px #000; }
+.tag.nemesis .nm span { display: block; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); }
+.tag.nemesis .bar { outline: 1px solid rgba(232, 70, 58, 0.7); }
+#nem-banner {
+  position: fixed; left: 50%; top: calc(var(--bar, 100px) + 14px); transform: translateX(-50%); display: none; flex-direction: column; align-items: center; gap: 3px;
+  max-width: min(560px, calc(100vw - 32px)); padding: 9px 26px 10px; text-align: center; pointer-events: none; z-index: 4;
+  background: linear-gradient(90deg, rgba(12,10,10,0), rgba(12,10,10,0.78) 18%, rgba(12,10,10,0.78) 82%, rgba(12,10,10,0));
+  border-top: 1px solid rgba(179, 38, 28, 0.55); border-bottom: 1px solid rgba(179, 38, 28, 0.55); text-shadow: 0 0 6px #000;
+}
+#nem-banner.show { display: flex; animation: nem-in .45s ease-out; }
+@keyframes nem-in { from { opacity: 0; transform: translateX(-50%) translateY(-8px); } to { opacity: 1; transform: translateX(-50%); } }
+body[data-playing="defense"] #nem-banner { top: calc(var(--bar, 100px) + 62px); }
+#nem-banner small { font-size: 11px; letter-spacing: 5px; text-transform: uppercase; color: var(--muted); }
+#nem-banner b { font-weight: normal; font-size: 22px; letter-spacing: 2px; color: var(--ink); white-space: nowrap; }
+#nem-banner b i { font-style: normal; font-family: var(--mincho); font-weight: 900; color: #e8463a; margin-right: 10px; }
+#nem-banner b .e { color: var(--gold); margin-left: 8px; }
+#nem-banner em { font-style: normal; font-size: 12px; letter-spacing: 1px; color: var(--gold); }
+#nem-banner q { font-style: italic; font-size: 14px; color: var(--ink); quotes: "„" "“"; }
+#nem-banner em:empty, #nem-banner q:empty { display: none; }
+:root:lang(en) #nem-banner q { quotes: "“" "”"; }
+body.cine #nem-banner, body.choosing #nem-banner { opacity: 0; }
+@media (max-height: 480px) { #nem-banner { padding: 4px 12px 5px; gap: 1px; } #nem-banner b { font-size: 17px; } #nem-banner q { font-size: 12px; } }
+@media (max-height: 480px) { #death.show ~ #nem-banner { top: auto; bottom: 92px; } }      /* (a low screen: the death line has the middle) */
+#nemesis { margin-top: 10px; }
+#nem-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#nem-list .none { grid-column: 1 / -1; margin: 0; font-size: 12px; color: var(--muted); }
+#nem-list .nem { display: flex; gap: 9px; align-items: flex-start; padding: 6px 8px; border: 1px solid rgba(179, 38, 28, 0.5); border-radius: 3px; min-width: 0; }
+#nem-list .nem i { font-style: normal; font-family: var(--mincho); font-weight: 900; font-size: 22px; line-height: 1.1; color: #e8463a; }
+#nem-list .nem div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+#nem-list .nem b { font-weight: normal; font-size: 13.5px; }
+#nem-list .nem b span { color: var(--gold); }
+#nem-list .nem div > span { font-size: 11.5px; color: var(--muted); line-height: 1.3; }
+#nem-list .nem div > span.kn { color: var(--ink); opacity: .8; }
+#nem-list .nem.dead { border-color: rgba(190,150,96,0.16); opacity: .62; }
+#nem-list .nem.dead i { color: var(--muted); }
+@media (max-width: 620px) { #nem-list { grid-template-columns: 1fr; } }

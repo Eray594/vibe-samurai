@@ -247,6 +247,23 @@ export const EN = {
   'Gewinn: Stiche reichen weiter, sind schneller zurück und kosten abgewehrt weniger Haltung; eigene Folge Stich, Feger, Stich. Preis: Feger mit der Stange treffen schwächer, Hiebe mit Schwertern sind langsamer': 'Gain: thrusts reach further, come back quicker and cost less posture when deflected; its own order of thrust, sweep, thrust. Price: sweeps with the pole hit weaker, cuts with swords are slower',
   'Gewinn: ein Wakizashi in der linken Hand. Die Deckung hält beide Seiten, das Abwehrfenster ist weiter, jedem Hieb folgt ein schneller Schnitt der Linken. Preis: jeder Hieb hat weniger Wucht, kein aufgeladener schwerer Hieb': 'Gain: a wakizashi in the left hand. The guard holds both sides, the deflection window is wider, a quick cut of the left follows every blow. Price: every blow has less weight behind it, no charged heavy blow',
   'Gewinn: der schwere Hieb lädt schneller, jeder Hieb drückt härter auf die Haltung. Preis: du gehst langsamer und brauchst nach jedem Hieb länger zurück in die Deckung': 'Gain: the heavy blow charges faster, every blow bears harder on the posture. Price: you walk slower and take longer to get back into the guard after each blow',
+  // ---- nemesis
+  'Erzfeinde': 'Nemeses', '# am Leben': '# alive', 'Stufe #': 'Level #',
+  'Wer dich in einem gewerteten Lauf fällt, merkt sich dein Gesicht und deine Hiebe. Er kehrt zurück.': 'Whoever cuts you down in a scored run remembers your face and your cuts. He comes back.',
+  'Noch hat dich niemand gefällt, an den du dich erinnern müsstest.': 'Nobody worth remembering has cut you down yet.',
+  '# Sieg über dich': '# win over you', '# Siege über dich': '# wins over you', 'noch kein Sieg über dich': 'no win over you yet',
+  'Hat dich noch nicht durchschaut': 'Has not read you yet', 'Kennt keinen Lieblingshieb': 'Knows no favourite cut of yours',
+  'Kennt': 'Knows', 'Rechnet nicht mit': 'Does not expect', 'Stöße': 'thrusts', 'Feger': 'sweeps', 'schwere Hiebe': 'heavy blows',
+  'Ein Erzfeind kehrt zurück': 'A nemesis returns', 'Ein Erzfeind ist geboren': 'A nemesis is born', 'Dein Erzfeind wird stärker': 'Your nemesis grows stronger',
+  'Erzfeind besiegt': 'Nemesis defeated', 'Erzfeind besiegt!': 'Nemesis defeated!', 'Er wird sich an dich erinnern': 'He will remember you',
+  'Meinen Arm hast du. Heute hole ich mir deinen Kopf.': 'You have my arm. Today I take your head.',
+  '# Mal bist du durch meine Klinge gefallen.': '# times you have fallen to my blade.',
+  'Diese Narbe trage ich von dir.': 'This scar I carry from you.', 'Einmal lagst du schon vor mir im Staub.': 'Once already you lay in the dust before me.',
+  'Ich habe dich fallen sehen. Heute bringe ich es zu Ende.': 'I watched you fall. Today I finish it.',
+  'der Einarmige': 'the One-Armed', 'der Narbige': 'the Scarred', 'der Hinkende': 'the Limping', 'der Gezeichnete': 'the Marked', 'der Zähe': 'the Tough',
+  'der Unberührte': 'the Untouched', 'der Geduldige': 'the Patient', 'der Schatten': 'the Shadow', 'der Schlächter': 'the Butcher',
+  'der Hochmütige': 'the Proud', 'das Falkenauge': 'the Hawkeye', 'der Sturmreiter': 'the Storm Rider',
+  'Abgerechnet': 'Settled', 'Besiege einen Erzfeind': 'Defeat a nemesis', 'Keine offenen Rechnungen': 'No scores left unsettled', 'Besiege # Erzfeinde': 'Defeat # nemeses',
 };
 
 /** Last resort for texts put together in ways not listed above: words that are safe to swap on their own. */

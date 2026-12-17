@@ -297,7 +297,7 @@ export class Brain {
       if (this.fooledT > 0) { /* fell for a feint a moment ago: no answer to the real cut */ } else if (k.dashCd <= 0 && Math.random() < 0.14 * sober) {
         const sd = Math.random() < 0.5 ? 1 : -1;
         k.dash(_v.set(-fx + rx * sd * 0.8, 0, -fz + rz * sd * 0.8).normalize());
-      } else if (Math.random() < this.blockSkill * sober) {
+      } else if (Math.random() < game.features.pass('block', this.blockSkill, k, tgt) * sober) {
         this.blockT = rand(0.55, 0.9);
         k.aiDeflect = Math.random() < Math.min(0.6, this.type.deflect * 1.3);       // blades meet more often
         this.runner.cancel();

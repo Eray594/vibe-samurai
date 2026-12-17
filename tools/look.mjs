@@ -24,6 +24,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, '.look');
 const KILL = "for (const e of g.livingEnemies) e.inj.wound('torso', 9, 'cut', 0); step(300);";
 const DUEL = "begin(); play('duel'); g.standoff.cancel(); step(40);";
+const NEM = "begin(); play('survival'); step(5); for (const e of g.npcs) e.brain.update = () => {}; { const N = g.nemesis; N.data.alive.push({ id: 1, name: 'Kagetora', epi: 'scar', type: 'ronin', weapon: 'katana', style: 1, level: 2, kills: 2, met: 1, born: 0, seen: 0, marks: ['head', 'armR'], know: { n: 40, cuts: { kesaR: 0.6 }, thrust: 0.4, sweep: 0, heavy: 0.1 } }); N.data.dead.push({ id: 2, name: 'Tessai', epi: 'arm', type: 'samurai', weapon: 'nodachi', style: 0, level: 3, kills: 4, met: 3, born: 0, seen: 0, marks: [], know: null, how: 'Enthauptet' }); N.refresh(); const k = N.spawn(N.list[0], V(0, 0, 0.6).clone()); k.brain.update = () => {}; k.intent.yaw = Math.PI; N.show('Ein Erzfeind kehrt zurück', N.list[0], N.standing(N.list[0]), N.taunt(N.list[0])); } fresh(0, 3.4); P.iframeT = 99; step(30);";
 // [name, snippet]; a group is one page load: { map, size, touch }
 const GROUPS = [
   { key: 'yard', scenes: [
@@ -60,6 +61,8 @@ const GROUPS = [
     ['two-swords', DUEL + "g.progress.honor = 900; g.schools.buy('niten'); for (const e of [...g.npcs]) g.removeNpc(e); fresh(0,2); g.input.rmb = true; step(40); view(0.6,1.5,0.3, 0,1.1,2); step(1);"],
     ['death', "begin(); play('survival'); step(5); P.inj.wound('torso', 9, 'cut', 0); step(150);"],
     ['english-hud', DUEL + "g.i18n.set('en'); step(2); await new Promise((r) => setTimeout(r, 30));"],
+    ['nemesis', NEM],
+    ['nemesis-dojo', NEM + "g.input.locked = false; step(2); g.menu.toggle(true); g.menu.el.querySelector('.card').scrollTop = 9999;"],
   ] },
   { key: 'small', size: [1024, 600], scenes: [
     ['duel-hud', DUEL + 'g.setHelp(true); step(2);'],
@@ -72,6 +75,7 @@ const GROUPS = [
     ['perks', "begin(); play('survival'); step(5);" + KILL],
     ['defense-build', "begin(); play('defense'); step(40);"],
     ['pause', "begin(); play('survival'); step(20); g.touch.release(); g.input.locked = false; step(3);"],
+    ['nemesis', NEM],
   ] },
   { key: 'cliff', map: 'cliff', scenes: [
     ['duel-hud', DUEL],
