@@ -37,6 +37,8 @@
 //   damage(raw, k, attacker, zone, kind)   return the severity to use (a multiplier point for wounds)
 //   hit(k, attacker, sev, zone, kind, ev)  k was wounded (attacker may be null: a thrown thing, fire)
 //   block(p, k, attacker)        return the chance (0..1) that opponent k gets his guard up against the attack he sees coming
+//   aiCut(brain, name)           an opponent begins an attack: return the cut (a name in ATTACKS) he makes instead of `name`, or nothing
+//   aiDodge(p, k, attacker)      return the chance (0..1) that opponent k steps out of the attack he sees coming
 //   dodge(k, perfect)            someone stepped out of a blow
 //   kill(e)                      an opponent (team 1) was counted as defeated
 //   death(k, point)              anyone died

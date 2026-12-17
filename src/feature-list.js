@@ -4,9 +4,11 @@
 import { Schools } from './schools.js';
 import { Nemesis } from './nemesis.js';
 import { Coop } from './coop.js';
+import { Shadow } from './shadow.js';
 
 export const FEATURES = [
   (game) => new Schools(game),
   (game) => new Nemesis(game),
   (game) => new Coop(game),
+  (game) => new Shadow(game),
 ];

@@ -281,6 +281,25 @@ export const EN = {
   'Wer am Boden liegt, dem hilft der andere auf: danebenstellen und E halten (Spieler #: Select / Ö). Der Lauf endet erst, wenn beide liegen.':
     'Whoever is down is helped up by the other: stand next to him and hold E (player #: Select / ;). The run only ends when both are down.',
   'Zu zweit spielen braucht Tastatur oder Gamepad – am Telefon geht es nicht.': 'Playing as two needs a keyboard or a gamepad – it does not work on a phone.',
+  // ---- shadow
+  'Schatten-Duell': 'Shadow duel',
+  'Tritt gegen den Schatten eines anderen Spielers an – oder gegen deinen eigenen. Zwei gewonnene Runden entscheiden.': 'Face the shadow of another player – or your own. Two rounds won decide it.',
+  'Wähle einen Schatten': 'Choose a shadow',
+  'Du # : #': 'You # : #', 'Runde #': 'Round #', 'Sieg': 'Victory', 'Niederlage': 'Defeat',
+  'RUNDE AN DICH': 'THE ROUND IS YOURS', 'RUNDE AN DEN SCHATTEN': 'THE ROUND GOES TO THE SHADOW', 'SIEG ÜBER DEN SCHATTEN': 'THE SHADOW IS BEATEN', 'DER SCHATTEN SIEGT': 'THE SHADOW WINS',
+  'UNENTSCHIEDEN': 'A DRAW',
+  'Das Spiel lernt, wie du kämpfst, und packt es in einen Code. Wer ihn eingibt, tritt gegen deinen Schatten an – und du gegen seinen.':
+    'The game learns how you fight and packs it into a code. Whoever enters it faces your shadow – and you face theirs.',
+  'Name deines Schattens': 'Name of your shadow', 'Code eines Freundes': "A friend's code", 'Kopieren': 'Copy', 'Speichern': 'Save', 'Löschen': 'Delete',
+  'Kopiert': 'Copied', 'Markiert – jetzt kopieren': 'Selected – copy it now',
+  'Kämpfe noch ein wenig … (# / # Hiebe)': 'Fight a little more … (# / # cuts)',
+  '# / # gespeichert': '# / # saved', 'Code ungültig': 'Invalid code', 'Schon gespeichert': 'Already saved',
+  'Liste voll – lösche zuerst einen Schatten': 'The list is full – delete a shadow first',
+  'dein eigener Schatten': 'your own shadow', 'noch zu wenig gekämpft': 'not enough fights yet', 'noch kein Duell': 'no duel yet',
+  'aggressiv': 'aggressive', 'abwartend': 'patient', 'ausgewogen': 'balanced', 'wehrt viel ab': 'deflects a lot', 'blockt viel': 'blocks a lot',
+  'weicht viel aus': 'dodges a lot', 'offene Deckung': 'open guard', 'liebt Schulterhiebe': 'loves shoulder cuts', 'liebt Scheitelhiebe': 'loves overhead cuts',
+  'liebt Querhiebe': 'loves level cuts', 'liebt steigende Hiebe': 'loves rising cuts', 'liebt Feger': 'loves sweeps', 'liebt Stiche': 'loves thrusts',
+  'liebt Drehhiebe': 'loves spinning cuts', 'liebt schwere Hiebe': 'loves heavy blows', 'vielseitig': 'varied', 'lange Ketten': 'long chains', 'tritt gern': 'likes to kick',
 };
 
 /** Last resort for texts put together in ways not listed above: words that are safe to swap on their own. */

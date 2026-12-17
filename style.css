@@ -491,3 +491,58 @@ body.cine #nem-banner, body.choosing #nem-banner { opacity: 0; }
 #coop-note .no, body.touch #coop-note .yes { display: none; }
 body.touch #coop-note .no { display: inline; }
 body.touch #coop, body.touch #coop-ring { display: none; }
+/* ---- shadow duels (src/shadow.js): the section in the dōjō, the line under the bar while the mode runs, a shadow's name tag */
+#shadow { margin-top: 10px; }
+#shadow input { user-select: text; -webkit-user-select: text; min-width: 0; padding: 5px 8px; font: inherit; font-size: 13px; color: var(--ink); background: rgba(0,0,0,0.45); border: 1px solid var(--edge); border-radius: 3px; }
+#shadow input:focus { outline: none; border-color: var(--gold); }
+#shadow label { margin: 5px 0; }
+#shadow label span { flex: none; width: 168px; font-size: 13px; color: var(--muted); }
+#shadow label input { flex: 1; }
+#shadow .sh-code, #shadow .sh-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 5px 0; }
+#shadow .sh-add label { flex: 1 1 300px; margin: 0; }
+#shadow .sh-code.off { display: none; }
+#shadow-code { flex: 1 1 300px; font-family: ui-monospace, Menlo, Consolas, monospace !important; letter-spacing: 1px; color: var(--gold) !important; }
+#shadow-copied, #shadow-msg { font-size: 12px; color: var(--gold); min-height: 15px; }
+#shadow-msg { flex: 1 1 100%; }
+#shadow-msg.bad { color: #e7a49a; }
+#shadow-wait, #shadow-style { margin: 2px 0 6px; font-size: 12.5px; color: var(--ink); }
+#shadow-wait { color: var(--muted); }
+#shadow-wait:empty, #shadow-style:empty, #shadow-copied:empty, #shadow-msg:empty { display: none; }
+#shadow-list { margin-top: 8px; }
+#shadow-list .sh { display: flex; align-items: center; gap: 9px; padding: 6px 0; border-top: 1px solid rgba(190,150,96,0.14); }
+#shadow-list .sh i { flex: none; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-style: normal; font-family: var(--mincho); font-size: 20px; color: #a99be0; border: 1px solid rgba(150,130,220,0.3); }
+#shadow-list .sh.on i { color: var(--ink); border-color: #a99be0; background: rgba(150,130,220,0.18); }
+#shadow-list .sh div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+#shadow-list .sh b { font-weight: normal; font-size: 14px; }
+#shadow-list .sh b span { font-size: 11.5px; color: var(--gold); }
+#shadow-list .sh div > span { font-size: 12px; color: var(--muted); line-height: 1.3; }
+#shadow-list .sh div > span.sc { color: var(--ink); opacity: .8; }
+#shadow-list .sh button { flex: none; min-width: 70px; }
+#shadow-hud {
+  position: fixed; left: 50%; top: calc(var(--bar, 100px) + 12px); transform: translateX(-50%); display: none; flex-direction: column; align-items: center; gap: 2px;
+  max-width: calc(100vw - 32px); padding: 5px 22px 6px; pointer-events: none; z-index: 4; white-space: nowrap; text-shadow: 0 0 6px #000;
+  background: linear-gradient(90deg, rgba(12,10,10,0), rgba(12,10,10,0.72) 18%, rgba(12,10,10,0.72) 82%, rgba(12,10,10,0));
+  border-top: 1px solid rgba(150,130,220,0.4); border-bottom: 1px solid rgba(150,130,220,0.4);
+}
+#shadow-hud.show { display: flex; }
+#shadow-hud div { display: flex; align-items: baseline; gap: 12px; font-size: 13px; color: var(--muted); }
+#shadow-hud i { font-style: normal; font-family: var(--mincho); font-weight: 900; font-size: 17px; color: #a99be0; }
+#shadow-hud b { font-weight: normal; font-size: 16px; letter-spacing: 2px; color: var(--ink); }
+#shadow-hud .s { color: var(--gold); font-size: 15px; }
+#shadow-hud em { display: none; gap: 10px; font-style: normal; font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--ink); }
+#shadow-hud em.show { display: flex; }
+#shadow-hud em .h { color: var(--gold); letter-spacing: 1px; }
+#shadow-hud em .h:empty { display: none; }
+body.cine #shadow-hud { opacity: 0; }
+@media (max-height: 480px) { #shadow-hud { padding: 2px 14px 3px; } #shadow-hud b { font-size: 14px; } }
+.tag.shadow .nm { opacity: .95; color: #cfc4ff; white-space: nowrap; margin: 0 -40px; }
+.tag.shadow .nm b { font-family: var(--mincho); font-weight: 900; margin-right: 4px; color: #a99be0; text-shadow: 0 0 6px #6a4cff, 0 0 2px #000; }
+@media (max-width: 520px) { #shadow label { flex-wrap: wrap; } #shadow label span { width: 100%; } }
+/* (the sixth card: a flat strip under the row of five, so the main menu grows by a line, not by a second row of cards) */
+@media (min-width: 641px) {
+  .mode-card[data-mode="shadow"] { flex: 1 1 100%; max-width: none; flex-direction: row; align-items: center; gap: 14px; padding: 7px 16px; text-align: left; border-top-color: #6a5ab0; }
+  .mode-card[data-mode="shadow"] i { font-size: 28px; color: #a99be0; }
+  .mode-card[data-mode="shadow"] b { white-space: nowrap; }
+  .mode-card[data-mode="shadow"] span { flex: 1; }
+  .mode-card[data-mode="shadow"] .rec { margin: 0; white-space: nowrap; }
+}
