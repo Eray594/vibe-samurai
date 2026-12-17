@@ -54,6 +54,7 @@ const GROUPS = [
     ['training', "begin(); play('training'); step(40);"],
     ['tutorial', "begin(); play('tutorial'); step(40);"],
     ['versus', "begin(); play('versus'); step(60);"],
+    ['coop', "begin(); play('survival'); step(20); g.coop.input.sim.add('Join'); step(2); g.coop.input.sim.clear(); step(5); P.iframeT = 99; g.coop.p2.iframeT = 99; g.coop.p2.resetTo(V(3.5,0,2.5), 0); g.coop.ctl2.reset(); fresh(0, 4); P.iframeT = 99; step(150); g.coop.input.sim.add('LMB'); step(14); g.coop.input.sim.clear();"],
     ['pause', DUEL + 'g.input.locked = false; step(3);'],
     ['dojo', DUEL + 'g.input.locked = false; step(2); g.menu.toggle(true);'],
     ['death', "begin(); play('survival'); step(5); P.inj.wound('torso', 9, 'cut', 0); step(150);"],

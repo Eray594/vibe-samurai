@@ -237,6 +237,24 @@ export const EN = {
   'Rauchbombe': 'Smoke bomb', '· wer nichts sieht, greift nicht an · ein Treffer auf Benommene:': '· who cannot see does not attack · a hit on a dazed opponent:', 'Haltung bricht': 'breaks his posture',
   'Wolkengipfel: Gegner über die': 'Cloud Peak: knock opponents over the', 'offene Kante': 'open edge', 'stoßen · die': '· strike the', 'Glocke': 'bell',
   'schlagen: alle in der Nähe taumeln': 'and everyone near it staggers',
+
+  // ---- koop
+  'Gamepad: Taste drücken – Spieler # tritt bei': 'Gamepad: press a button – player # joins',
+  'Spieler # tritt bei': 'Player # joins', 'Spieler # geht': 'Player # leaves', 'Spieler # am Boden': 'Player # is down',
+  'Wieder auf den Beinen': 'Back on his feet', 'Zurück zum Partner': 'Back to your partner', 'Am Boden': 'Down',
+  'E halten: aufhelfen': 'Hold E: help him up', 'Select / Ö halten: aufhelfen': 'Hold Select / ; : help him up',
+  'Zu zweit: In Überleben, Verteidigung, Chaos und Gefecht tritt Spieler # jederzeit bei – mit einer Taste am Gamepad oder': 'Two players: in survival, defense, chaos and skirmish player # can join at any time – with a button on the gamepad or',
+  'für die Pfeiltasten.': 'for the arrow keys (on a US keyboard the key is ]).',
+  'Zu zweit': 'Two players',
+  'Spieler # tritt in Überleben, Verteidigung, Chaos und Gefecht bei: irgendeine Taste am Gamepad oder + (Pfeiltasten). Gehen: Start oder + eine Sekunde halten.':
+    'Player # joins in survival, defense, chaos and skirmish: any button on the gamepad, or + (arrow keys; on a US keyboard the key is ]). To leave: hold Start or + for a second.',
+  'Gamepad: Stick laufen · A Sprung · B Schritt, gehalten Sprint · X / RB Hieb · LB Deckung · Y Tritt · LT Iai · RT Kunai · R# nächstes Ziel · Steuerkreuz: Haltung, Griff, Waffe · Select Verband':
+    'Gamepad: stick to move · A jump · B dodge, held: sprint · X / RB cut · LB guard · Y kick · LT iai · RT kunai · R# next target · D-pad: stance, grab, weapon · Select bandage',
+  'Tasten: Pfeile laufen · , Hieb · . Deckung · - Schritt · Enter Sprung · # Tritt · Ä nächstes Ziel · Ö Verband':
+    "Keys: arrows to move · , cut · . guard · - or / dodge · Enter jump · \\ kick · ' next target · ; bandage",
+  'Wer am Boden liegt, dem hilft der andere auf: danebenstellen und E halten (Spieler #: Select / Ö). Der Lauf endet erst, wenn beide liegen.':
+    'Whoever is down is helped up by the other: stand next to him and hold E (player #: Select / ;). The run only ends when both are down.',
+  'Zu zweit spielen braucht Tastatur oder Gamepad – am Telefon geht es nicht.': 'Playing as two needs a keyboard or a gamepad – it does not work on a phone.',
 };
 
 /** Last resort for texts put together in ways not listed above: words that are safe to swap on their own. */

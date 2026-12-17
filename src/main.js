@@ -2282,7 +2282,7 @@ class Game {
       el.classList.toggle('locked', this.ctl.lock === k);
       el.classList.toggle('pressed', k.posture > 0.02 || k.brokenT > 0);
       // what the wind-up announces: thrust (step in), sweep (jump), heavy / shot (get out of the way)
-      const tl = k.brain?.tele && k.brain.tele !== 'cut' && k.brain.target === this.player ? k.brain.tele : null;
+      const tl = k.brain?.tele && k.brain.tele !== 'cut' && (k.brain.target === this.player || k.brain.target?.human) ? k.brain.tele : null;
       if (tl !== el._tele) {
         el._tele = tl;
         el._warn.textContent = tl ? TELE[tl][0] : '';
@@ -2515,7 +2515,7 @@ class Game {
     this.features.call('update', dt, liveDt, frame);
     this.weather.update(realDt);
     // sandbox: after going down the player is patched up and rises again
-    const down = P.dead || (P.state === 'ragdoll' && !P.inj.canStand) || this.lost;
+    const down = ((P.dead || (P.state === 'ragdoll' && !P.inj.canStand)) && !this.features.ask('stands')) || this.lost;
     if (down && !this.playerDownT && liveDt > 0) this.features.call('down');
     this.playerDownT = down ? this.playerDownT + liveDt : 0;
     if (down && this.isRun && !this.runOver) this.endRun();

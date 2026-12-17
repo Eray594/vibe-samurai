@@ -417,3 +417,30 @@ body.cine::before, body.cine::after { height: 11vh; }
 body.cine #hud, body.cine #topbar, body.cine #labels, body.cine #callouts, body.cine #reticle, body.cine #kanji, body.cine #touch, body.cine #def-hud, body.cine #def-shop, body.cine #perks { opacity: 0; transition: opacity .2s; pointer-events: none; }
 body.cine #replay { z-index: 9; }
 body.cine #kanji, body.cine #death, body.cine #prompt { visibility: hidden; }
+
+/* ---- koop: player 2's small panel above the counter, the hint that he can join, the ring over whoever is down */
+#coop { position: absolute; left: 18px; bottom: 174px; display: none; }
+#coop.hint, #coop.on { display: block; }
+#coop .hint { display: none; padding: 4px 10px; font-size: 11px; color: var(--muted); background: var(--panel); border: 1px solid var(--edge); border-radius: 4px; }
+#coop.hint .hint { display: block; }
+#coop .panel { display: none; width: 204px; padding: 6px 10px 7px; background: var(--panel); border: 1px solid var(--edge); border-left: 2px solid #6f9fe0; border-radius: 4px; }
+#coop.on .panel { display: block; }
+#coop .nm { font-size: 11px; letter-spacing: 3px; color: #a8c8ff; text-transform: uppercase; }
+#coop .st { font-size: 12px; line-height: 1.4; color: #e7a49a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#coop .st.ok { color: var(--muted); }
+#coop .track { height: 4px; margin: 4px 0 3px; background: rgba(0,0,0,0.6); border: 1px solid rgba(190,150,96,0.25); }
+#coop .track i { display: block; height: 100%; width: 0; background: #ffcf7a; }
+#coop .track.broken i { background: var(--blood); width: 100% !important; }
+#coop .tl { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#coop-ring { position: absolute; left: 0; top: 0; display: none; flex-direction: column; align-items: center; gap: 3px; width: 190px; will-change: transform; }
+#coop-ring.show { display: flex; }
+#coop-ring svg { width: 44px; height: 44px; transform: rotate(-90deg); filter: drop-shadow(0 0 4px #000); }
+#coop-ring circle { fill: none; stroke-width: 4; }
+#coop-ring .bg { stroke: rgba(0,0,0,0.55); }
+#coop-ring .fg { stroke: #a8c8ff; stroke-linecap: round; }
+#coop-ring span { font-size: 12px; color: #f0e6d0; text-shadow: 0 0 4px #000, 0 0 2px #000; text-align: center; }
+.tag.p2 .nm { opacity: .95; color: #a8c8ff; }
+#coop-note { margin: 2px 0 6px; }
+#coop-note .no, body.touch #coop-note .yes { display: none; }
+body.touch #coop-note .no { display: inline; }
+body.touch #coop, body.touch #coop-ring { display: none; }

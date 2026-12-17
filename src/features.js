@@ -34,6 +34,8 @@
 //   kill(e)                      an opponent (team 1) was counted as defeated
 //   death(k, point)              anyone died
 //   down()                       the player went down (once each time)
+//   stands()                     the player is down: return true when someone else carries the fight on (a second
+//                                human): then it does not count as down — no end of the run, no restart, no down()
 //   tokens(team)                 return how many of that side may attack at once (or nothing)
 //
 // Rules for a feature (they are what keeps the game fluid): no object made per frame (keep scratch vectors),
