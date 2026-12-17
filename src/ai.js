@@ -109,6 +109,7 @@ export class Brain {
     const k = this.k, def = k.weapon.def, type = this.type;
     let name = pick(MOVESETS[def.key].ai);
     if (name === 'spin' && type.combo < 3) name = 'kesaR';      // only seasoned fighters spin
+    name = this.game.features.ask('aiCut', this, name) || name;      // (a feature's opponent may have cuts of his own)
     if (k.mountH > 0) name = def.key === 'yari' ? 'tsuki' : pick(['yokoR', 'yokoL', 'kesaR']);
     // training: the partner does exactly what the drill is about
     const drill = this.game.training?.drill;
@@ -295,7 +296,7 @@ export class Brain {
     else if (!this.threatSeen && !this.striking && this.recoilT <= 0) {       // a blade just knocked wide cannot answer
       this.threatSeen = true;       // one decision per incoming attack
       const sober = (0.4 + 0.6 * vit) * (1 - inj.dizzy);
-      if (this.fooledT > 0) { /* fell for a feint a moment ago: no answer to the real cut */ } else if (k.dashCd <= 0 && Math.random() < 0.14 * sober) {
+      if (this.fooledT > 0) { /* fell for a feint a moment ago: no answer to the real cut */ } else if (k.dashCd <= 0 && Math.random() < game.features.pass('aiDodge', 0.14, k, tgt) * sober) {
         const sd = Math.random() < 0.5 ? 1 : -1;
         k.dash(_v.set(-fx + rx * sd * 0.8, 0, -fz + rz * sd * 0.8).normalize());
       } else if (Math.random() < game.features.pass('block', this.blockSkill, k, tgt) * sober) {
