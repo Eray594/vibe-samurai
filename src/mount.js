@@ -108,10 +108,10 @@ export class Horse {
     } else {
       // riderless: slow to a walk, wander off towards the wall and stand there
       this.free = true;
-      const r = Math.hypot(this.x, this.z);
-      const want = r < 9.5 ? 2.2 : 0;
+      const room = g.arena.inside(this.x, this.z, 4.8);
+      const want = room ? 2.2 : 0;
       this.speed += (want - this.speed) * dampFactor(1.5, dt);
-      if (r < 9.5 && r > 0.5) this.yaw = angleLerp(this.yaw, Math.atan2(-this.x, -this.z), dampFactor(1.2, dt));
+      if (room && Math.hypot(this.x, this.z) > 0.5) { const n = g.arena.inward(this.x, this.z, _v); this.yaw = angleLerp(this.yaw, Math.atan2(n.x, n.z), dampFactor(1.2, dt)); }
       this.x += -Math.sin(this.yaw) * this.speed * dt;
       this.z += -Math.cos(this.yaw) * this.speed * dt;
     }

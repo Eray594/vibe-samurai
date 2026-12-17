@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { mergeStatic } from './perf.js';
 import * as CANNON from 'cannon-es';
-import { materials, setGroup, rand, snapPrev, syncMesh } from './physics.js';
+import { G, materials, setGroup, rand, snapPrev, syncMesh } from './physics.js';
 import { buildWeaponModel, WEAPONS, WEAPON_ORDER } from './weapons.js';
 import { Breakables } from './breakables.js';
 import {
@@ -17,6 +17,11 @@ import {
 export const ARENA_R = 13.2;       // walkable radius
 export const WALL_R = 14.8;
 export const SUN_DIR = new THREE.Vector3(-0.38, 0.17, -1).normalize();
+const WALL_FACE = 14.3;            // where the inside of the yard wall actually is
+/** The radius that leaves `margin` metres to the wall (rounded, so that 14.3 − 2.3 is 12 and not 12.000000000000002). */
+const lim = (margin) => Math.round((WALL_FACE - margin) * 1e4) / 1e4;
+const VOID_Y = -40;                // what has fallen this far is left lying there, out of sight
+const _in = { x: 0, z: 0 };
 
 // ------------------------------------------------------------------ procedural textures
 /** Rolled tatami: woven straw with binding cords. */
@@ -399,6 +404,8 @@ export class Arena {
     this.banners = [];
     this.obstacles = [];     // [x, z, radius] the camera should stay out of
     this.time = 0;
+    this.holdSoft = 1.1;     // (see holdBack) from this margin on nobody walks towards an open edge,
+    this.holdHard = 0.4;     // and from this one nothing carries him further
 
     this.buildSky(scene);
 
@@ -490,10 +497,104 @@ export class Arena {
   matSpots() {
     return { straw: [[-8.3, -6.1], [-6.7, -8.0], [-9.4, -3.9], [8.4, -6.0]], bamboo: [[7.2, 7.4], [7.7, 7.9], [8.2, 7.3], [-4.6, -10.9], [-3.9, -11.3], [-5.3, -11.1]] };
   }
+  /** Where the weapon rack stands: [x, z, turned]. */
+  get rackAt() { return [0, -12.1, 0]; }
   /** Anything a map has that the yard does not. */
   buildExtras() {}
-  /** Once per physics step, before the world moves. */
-  step() {}
+
+  // ---- the shape of the place. Nothing outside this file knows that the yard is round: it asks.
+  // `margin` is how many metres of room to keep to the boundary of where one can walk (the inside
+  // face of the wall here); a negative margin reaches that far beyond it. None of these allocate.
+  /** Is this point where one can walk, with `margin` metres to spare? */
+  inside(x, z, margin = 0) { return Math.hypot(x, z) <= lim(margin); }
+  /** Move a point (anything with x and z) back to where one can walk, `margin` metres from the boundary. Returns it. */
+  keepIn(p, margin = 0) {
+    const r = Math.hypot(p.x, p.z), max = lim(margin);
+    if (r > max) { p.x *= max / r; p.z *= max / r; }
+    return p;
+  }
+  /** The same for a camera, which may be allowed where feet are not. */
+  keepCamera(p, margin = 0) { return this.keepIn(p, margin); }
+  /** Which way is in: a unit vector (x, z) written to `out`, pointing away from the nearest boundary. */
+  inward(x, z, out) {
+    const r = Math.hypot(x, z) || 1;
+    out.x = -x / r; out.z = -z / r;
+    return out;
+  }
+  /** For steering: how far this point is past the margin, as a vector back in (zero inside it). Returns whether there is anything to correct. */
+  pushIn(x, z, margin, out) {
+    const r = Math.hypot(x, z), max = lim(margin);
+    if (r > max) { out.x = -((x / r) * (r - max)); out.z = -((z / r) * (r - max)); return true; }
+    out.x = 0; out.z = 0;
+    return false;
+  }
+  /** A solid wall within `reach` of this point (to push off from, to be thrown against): its normal into the map written to `out`, or null. */
+  wallAt(x, z, reach, out) {
+    const r = Math.hypot(x, z);
+    if (r > WALL_FACE - reach && !this.openAt(x, z)) { out.x = -x / r; out.z = -z / r; return out; }
+    return null;
+  }
+  /**
+   * Where somebody new might appear: opponents (team 1) somewhere in the yard, friends at the side of
+   * `near`. One roll of the dice written to `out`; null when it fell where nobody can stand.
+   */
+  spawnSpot(team, near, out) {
+    const ang = Math.random() * Math.PI * 2;
+    if (team === 0) out.set(near.x + Math.sin(ang) * rand(2, 3.5), 0, near.z + Math.cos(ang) * rand(2, 3.5));
+    else out.set(Math.sin(ang) * rand(6, 10.5), 0, Math.cos(ang) * rand(6, 10.5));
+    return Math.hypot(out.x, out.z) > 11.5 ? null : out;
+  }
+  /** Where the stone lanterns stand: [x, z, turned]. */
+  lanternSpots() {
+    const list = [];
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + Math.PI / 6; list.push([Math.sin(a) * 12.1, Math.cos(a) * 12.1, a]); }
+    return list;
+  }
+
+  // ---- maps with an edge to fall off (`abyss`): they say where the ground is (`solidAt`) and where nothing guards the edge (`openAt`)
+  /** Everyone but the player keeps his feet away from an open edge, as long as he has them under him. */
+  holdBack(k) {
+    const b = k.core, p = b.position;
+    if (this.inside(p.x, p.z, this.holdSoft) || !this.openAt(p.x, p.z, 0.5)) return;
+    const n = this.inward(p.x, p.z, _in), mv = k.intent.move;
+    const d = -(mv.x * n.x + mv.z * n.z);
+    if (d > 0) { mv.x += n.x * d; mv.z += n.z * d; }
+    if (!this.inside(p.x, p.z, this.holdHard)) {
+      const v = b.velocity, dv = -(v.x * n.x + v.z * n.z);
+      if (dv > 0) { v.x += n.x * dv; v.z += n.z * dv; }
+    }
+  }
+
+  /** Once per physics step, before the world moves: what is out over an edge no longer rests on the floor. */
+  step() {
+    if (!this.abyss) return;
+    for (const b of this.game.world.bodies) {
+      if (b.mass <= 0) continue;
+      const p = b.position;
+      if (!this.solidAt(p.x, p.z)) {
+        if (b.collisionFilterMask & G.GROUND) b.collisionFilterMask &= ~G.GROUND;
+        b.overVoid = true;
+        if (p.y < VOID_Y) { p.y = VOID_Y; b.velocity.set(0, 0, 0); b.angularVelocity.set(0, 0, 0); }
+      } else if (b.overVoid) {
+        // back over the ground (a body that swung out and in again), unless it is already below it
+        if (p.y > -0.25) { b.overVoid = false; b.collisionFilterMask |= G.GROUND; }
+        else {
+          if (b.collisionFilterMask & G.GROUND) b.collisionFilterMask &= ~G.GROUND;
+          if (p.y < VOID_Y) { p.y = VOID_Y; b.velocity.set(0, 0, 0); b.angularVelocity.set(0, 0, 0); }
+        }
+      }
+    }
+  }
+
+  /** The floor of a map with an edge: the same endless plane, but in a group of its own (see `step`). */
+  addVoidGround(world) {
+    const gb = this.addGroundPlane(world);
+    gb.collisionFilterGroup = G.GROUND;
+    return gb;
+  }
+
+  /** Has this leaf drifted out of the place? (It is then let fall anew.) */
+  petalGone(l) { return Math.hypot(l.x, l.z) > 14.3; }
 
   // ---------------------------------------------------------------- sky
   buildSky(scene) {
@@ -928,7 +1029,7 @@ export class Arena {
         if (gust > 1.5 && Math.random() < dt * 0.5) l.y = 0.3;     // a gust lifts it again
         if (l.ground > 14) this.spawnPetal(l, false);
       }
-      if (Math.hypot(l.x, l.z) > 14.3) this.spawnPetal(l, false);
+      if (this.petalGone(l)) this.spawnPetal(l, false);
       this._q.setFromEuler(this._e.set(l.rx, l.ry, l.rz));
       this._m.compose(this._p.set(l.x, l.y, l.z), this._q, this._s.setScalar(l.sc));
       this.petalMesh.setMatrixAt(i, this._m);
@@ -970,8 +1071,9 @@ export class Arena {
   buildRack(scene, staticBox) {
     const M = this.M, sh = this.sh;
     const g = new THREE.Group();
-    const origin = new THREE.Vector3(0, 0, -12.1);
+    const [rx, rz, turn] = this.rackAt, origin = new THREE.Vector3(rx, 0, rz), UP = new THREE.Vector3(0, 1, 0);
     g.position.copy(origin);
+    g.rotation.y = turn;
     const part = (w, h, d, x, y, z, mat = M.wood) => {
       // planed timber with eased edges; the grain runs along the long side
       const geo = rbox(w, h, d, 0.012, 1);
@@ -991,7 +1093,7 @@ export class Arena {
     part(2.9, 0.07, 0.4, 0, 0.32, 0);
     part(3.3, 0.1, 0.5, 0, 1.86, 0.18, M.tile);
     scene.add(g);
-    staticBox(3.0, 1.7, 0.7, origin.x, 0.85, origin.z, 0, 'wood');
+    staticBox(3.0, 1.7, 0.7, origin.x, 0.85, origin.z, turn, 'wood');
 
     mergeStatic(g);
     this.rack = { origin, slots: [] };
@@ -1004,7 +1106,7 @@ export class Arena {
       model.rotation.x = -0.1;
       model.userData.keep = true;
       g.add(model);
-      this.rack.slots.push({ key, mesh: model, world: origin.clone().add(new THREE.Vector3(x, 0, 0.7)) });
+      this.rack.slots.push({ key, mesh: model, world: origin.clone().add(new THREE.Vector3(x, 0, 0.7).applyAxisAngle(UP, turn)) });
     });
   }
 

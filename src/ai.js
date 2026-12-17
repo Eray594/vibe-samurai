@@ -10,7 +10,8 @@ const _q = new THREE.Quaternion();
 const _me = new THREE.Vector3();
 const _a = new THREE.Vector3();
 const _r = new THREE.Vector3();
-const ARENA_KEEP = 12;
+const _in = { x: 0, z: 0 };
+const ARENA_KEEP = 2.3;          // the room everybody likes to keep to the wall
 const ATTACK_THRUST = new Set(['tsuki', 'tsukiLow']);
 
 /** Opponent / ally mind: picks a target on the other side, closes in, circles, cuts, guards, evades. */
@@ -386,8 +387,7 @@ export class Brain {
       const d = Math.hypot(sx, sz);
       if (d < 1.7 && d > 0.001) { mx += (sx / d) * (1.7 - d) * 2.5; mz += (sz / d) * (1.7 - d) * 2.5; }
     }
-    const r = Math.hypot(me.x, me.z);
-    if (r > ARENA_KEEP) { mx -= (me.x / r) * (r - ARENA_KEEP) * 3; mz -= (me.z / r) * (r - ARENA_KEEP) * 3; }
+    if (this.game.arena.pushIn(me.x, me.z, ARENA_KEEP, _in)) { mx += _in.x * 3; mz += _in.z * 3; }
     k.intent.move.set(mx, 0, mz);
   }
 
@@ -458,13 +458,13 @@ export class Brain {
   /** On horseback: gallop past in wide arcs and cut on the way through. */
   rideUpdate(dt, tgt, dist, fx, fz, wantYaw, me, vit) {
     const k = this.k, it = k.intent, def = k.weapon.def, game = this.game;
-    const r = Math.hypot(me.x, me.z);
+    const edge = !game.arena.inside(me.x, me.z, 4.8);
     let aimYaw = wantYaw;
     // past the target: keep going a while before wheeling round; near the wall: turn back in
     const ahead = Math.cos(angleDiff(it.yaw, wantYaw));
     if (dist < 4 && ahead < 0.2) aimYaw = it.yaw;
-    if (r > 9.5) aimYaw = Math.atan2(me.x, me.z) + (this.strafe > 0 ? 0.5 : -0.5);
-    const turn = dampFactor(r > 9.5 ? 3.2 : 1.9, dt);
+    if (edge) { const n = game.arena.inward(me.x, me.z, _in); aimYaw = Math.atan2(-n.x, -n.z) + (this.strafe > 0 ? 0.5 : -0.5); }
+    const turn = dampFactor(edge ? 3.2 : 1.9, dt);
     it.yaw = angleLerp(it.yaw, aimYaw, turn);
     const sp = (k.staggerT > 0 ? 4 : 8.6) * this.aggr * (0.5 + 0.5 * vit);
     it.move.set(-Math.sin(it.yaw) * sp, 0, -Math.cos(it.yaw) * sp);
