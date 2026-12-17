@@ -11,9 +11,10 @@ import { Samurai } from './samurai.js';
 import { ZONE_NAMES } from './injury.js';
 import { WEAPONS, WEAPON_ORDER, Weapon, buildWeaponModel } from './weapons.js';
 import { buildParts, faceTextures } from './figure.js';
-import { Arena, ARENA_R } from './arena.js';
+import { Arena } from './arena.js';
 import { CliffArena } from './cliffscape.js';
-import { chosenMap } from './maps.js';
+import { BridgeArena } from './bridgescape.js';
+import { MAPS, chosenMap } from './maps.js';
 import { Effects } from './effects.js';
 import { AudioFX } from './audio.js';
 import { Brain } from './ai.js';
@@ -58,8 +59,7 @@ const CORPSE_REST = 4;          // seconds a dead body lies before it is frozen 
 const CORPSE_STAY = 26;         // ... and before it is taken away; sooner when the yard is filling up
 const LIMB_STAY = 22;
 const MAX_KUNAI = 12;
-const WALL_LIMIT = ARENA_R + 0.9;
-const WALL_FACE = 14.3;         // where the inside of the yard wall actually is
+const _wall = { x: 0, z: 0 };
 
 const _a = new THREE.Vector3();
 const _b = new THREE.Vector3();
@@ -121,7 +121,7 @@ class Game {
     this.ach = new Achievements(this);
     this.tutorial = new Tutorial(this);
     this.map = chosenMap(this.settings);
-    this.arena = this.map === 'cliff' ? new CliffArena(this) : new Arena(this);
+    this.arena = new ({ cliff: CliffArena, bridge: BridgeArena }[this.map] || Arena)(this);
     this.platforms = this.arena.buildPlatforms?.() ?? buildPlatforms(this);
     this.effects.solidAt = (x, z) => this.arena.solidAt(x, z);
     // dust, drops and stains come to rest on whatever is under them (the podium, the boulder), not on the floor below it
@@ -260,11 +260,8 @@ class Game {
     if (!pos) {
       let best = null;
       for (let i = 0; i < 14; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const c = team === 0
-          ? new THREE.Vector3(pp.x + Math.sin(ang) * rand(2, 3.5), 0, pp.z + Math.cos(ang) * rand(2, 3.5))
-          : new THREE.Vector3(Math.sin(ang) * rand(6, 10.5), 0, Math.cos(ang) * rand(6, 10.5));
-        if (Math.hypot(c.x, c.z) > 11.5 || !this.spotFree(c.x, c.z)) continue;      // not inside the podium, a tree, the palisade
+        const c = this.arena.spawnSpot(team, pp, new THREE.Vector3());
+        if (!c || !this.spotFree(c.x, c.z)) continue;      // not inside the podium, a tree, the palisade
         const d = Math.hypot(c.x - pp.x, c.z - pp.z);
         const crowd = this.npcs.some((e) => e.state === 'active' && e.getPos(_b).distanceTo(c) < 2);
         if ((team === 0 || d > 4.5) && !crowd) { best = c; break; }
@@ -272,7 +269,7 @@ class Game {
       }
       pos = best || new THREE.Vector3(0, 0, -3);
     }
-    const type = typeDef || (team === 0 ? ALLY_TYPE : TYPES[typeKey] || TYPES.ronin);
+    const type = typeDef || (team === 0 ? ALLY_TYPE : TYPES[MAPS[this.map].swap?.[typeKey] ?? typeKey] || TYPES.ronin);      // (a map may have no room for a kind: another stands in)
     const style = pick(type.styles);
     const yaw = Math.atan2(-(pp.x - pos.x), -(pp.z - pos.z));
     const k = new Samurai(this, {
@@ -481,7 +478,7 @@ class Game {
 
   /** Main menu: pick a mode and go. */
   play(mode) {
-    if (!MODES[mode]) return;
+    if (!MODES[mode] || MAPS[this.map].without?.includes(mode)) return;      // (a mode this map cannot host)
     this.started = false;                  // so a duel opens with the draw once the mouse is caught
     this.setMode(mode);
     this.picked = true;
@@ -1333,8 +1330,7 @@ class Game {
   /** Outward normal of a wall close enough to push off from (the yard wall or a side of the podium), or null. */
   wallNear(k, reach = 0.9) {
     const p = k.core.position;
-    const r = Math.hypot(p.x, p.z);
-    if (r > WALL_FACE - reach && !this.arena.openAt(p.x, p.z)) return { x: -p.x / r, z: -p.z / r };
+    if (this.arena.wallAt(p.x, p.z, reach, _wall)) return _wall;
     const feet = p.y - 0.98;
     for (const b of this.platforms) {
       if (feet > b.top - 0.1) continue;
@@ -1642,8 +1638,9 @@ class Game {
     if (!this.arena.abyss) return;
     for (const k of this.fighters) {
       if (k.fell || k.disposed) continue;
-      const p = k.state === 'active' ? k.core.position : k.ragBodies?.pelvis?.position;
-      if (!p || p.y > -2.2 || this.arena.solidAt(p.x, p.z)) continue;
+      const b = k.state === 'active' ? k.core : k.ragBodies?.pelvis, p = b?.position;
+      // (whoever went over the edge and drifted back in under it is falling all the same: nothing holds him there)
+      if (!p || p.y > -2.2 || (this.arena.solidAt(p.x, p.z) && !b.overVoid)) continue;
       k.fell = true;
       const wasDead = k.dead;
       const at = _a.set(p.x, 0.4, p.z);
@@ -1753,7 +1750,7 @@ class Game {
         this.arena.breakables.damage(it, 45, pos.clone(), dir.clone());
         hit = true;
       }
-      if (Math.hypot(pos.x, pos.z) > WALL_FACE - 0.6 && !this.arena.openAt(pos.x, pos.z)) { hit = true; this.callout('GEGEN DIE WAND!', pos, 'crit'); }
+      if (this.arena.wallAt(pos.x, pos.z, 0.6, _wall)) { hit = true; this.callout('GEGEN DIE WAND!', pos, 'crit'); }
       if (hit) {
         f.thrownT = 0;
         f.inj.wound('torso', 0.22, 'blunt', 1);
@@ -2118,6 +2115,7 @@ class Game {
       type: $('enemy-type'), labels: $('labels'), reticle: $('reticle'), kanji: $('kanji'), flash: $('flash'),
       slow: $('btn-slow'), callouts: $('callouts'), weather: $('weather-label'), quality: $('quality-label'), rank: $('rank-label'), stamina: $('stamina-fill'), staminaBox: $('stamina'),
     };
+    this.ui.weather.textContent = this.weather.name;      // (a map may have its own name for the light it starts in)
     const start = () => { if (this.started || this.picked) this.resume(); };      // also when the browser refused the mouse at first
     this.canvas.addEventListener('click', start);
     document.addEventListener('pointerlockchange', () => {
@@ -2397,8 +2395,7 @@ class Game {
     const cam = this.camera;
     const pos = cam.position.copy(this.camTarget).addScaledVector(dir, -3.9).addScaledVector(right, 0.55);
     pos.y = Math.max(0.3, pos.y + 0.4);
-    const r = Math.hypot(pos.x, pos.z);
-    if (r > WALL_LIMIT) { pos.x *= WALL_LIMIT / r; pos.z *= WALL_LIMIT / r; }
+    this.arena.keepCamera(pos, 0.2);
     for (const [ox, oz, or] of this.arena.obstacles) {       // don't sit inside a tree trunk or lantern
       const dx = pos.x - ox, dz = pos.z - oz, d = Math.hypot(dx, dz);
       if (d < or && d > 1e-4 && pos.y < 3.2) { pos.x = ox + dx / d * or; pos.z = oz + dz / d * or; }
@@ -2525,8 +2522,7 @@ class Game {
     if (down && this.playerDownT > 6 && this.isRun) this.resetArena();
     else if (down && this.playerDownT > 6 && this.mode !== 'versus') {
       const at = P.getPos(new THREE.Vector3());
-      const r = Math.hypot(at.x, at.z);
-      if (r > 11.5) at.multiplyScalar(11.5 / r);
+      this.arena.keepIn(at, 2.8);
       P.resetTo(at.setY(0), this.ctl.faceYaw);
       P.poolN = 0;
       P.iframeT = 2;          // a breath before the blades reach you again

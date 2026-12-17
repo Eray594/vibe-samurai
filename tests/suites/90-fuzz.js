@@ -33,9 +33,10 @@ const hammer = (mode, frames) => {
   check(`Zufallseingaben im Modus „${mode}“: nichts bricht`, bad === '', `${bad} · SEED=${seed0}`);
   check(`… und der Modus ist noch derselbe`, g.mode === mode, g.mode);
 };
-// (modes that features bring along are hammered like the built-in ones)
+// (modes that features bring along are hammered like the built-in ones; a map may have no room for a mode: that one is left out there)
+const { MAPS } = await import('/src/maps.js');
 const EXTRA = Object.keys(g.modes).filter((m) => g.modes[m].owner);
-for (const mode of ['duel', 'skirmish', 'survival', 'chaos', 'versus', 'training', 'defense', 'daily', 'tutorial', ...EXTRA]) hammer(mode, mode === 'chaos' ? 700 : 1000);
+for (const mode of ['duel', 'skirmish', 'survival', 'chaos', 'versus', 'training', 'defense', 'daily', 'tutorial', ...EXTRA]) if (!MAPS[g.map].without?.includes(mode)) hammer(mode, mode === 'chaos' ? 700 : 1000);
 
 // ---- leaving modes leaves nothing behind
 if (g.mainMenu || !g.started) { g.started = true; g.input.locked = true; }

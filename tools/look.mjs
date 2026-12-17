@@ -89,6 +89,27 @@ const GROUPS = [
     ['snow', DUEL + "g.weather.set('snow'); view(0,5,15, 0,1.5,-3); step(3);"],
     ['night', DUEL + "g.weather.set('night'); view(0,5,15, 0,1.5,-3); step(3);"],
   ] },
+  { key: 'bridge', map: 'bridge', scenes: [
+    ['duel-hud', DUEL],
+    ['north', DUEL + 'view(0.4,1.7,7, 0,1.5,-10); step(2);'],
+    ['south', DUEL + 'fresh(0,-15, Math.PI); view(-0.5,1.7,-18.5, 0,1.5,0); step(2);'],
+    ['gate', DUEL + 'fresh(0.8,14.5, Math.PI); view(-1.6,1.7,12.6, 0.4,2.7,22); step(2);'],
+    ['gallery', DUEL + 'P.core.velocity.set(0,0,0); P.core.position.set(3,3.58,-21.8); step(30); view(-1.2,2.1,-17.2, 3,2.3,-22); step(1);'],
+    ['gap', DUEL + 'fresh(-2.2,0.4, Math.PI / 2); view(1.6,2.3,2.6, -4.5,0.2,-0.4); step(2);'],
+    ['down', DUEL + 'fresh(0,6); view(-3.5,1.9,0.2, -6.5,-12,-1.5); step(2);'],
+    ['east', DUEL + 'fresh(0,6); view(1.5,2.1,-1, 40,-4,5); step(2);'],
+    ['west', DUEL + 'fresh(0,6); view(-1.5,2.1,-5, -40,-3,-8); step(2);'],
+    ['side', DUEL + 'view(-30,5,5, 0,-3,0); step(2);'],
+    ['under', DUEL + 'view(-13,-9,15, 0,-3,2); step(2);'],
+    ['top', DUEL + 'view(0,36,0.1, 0,0,0); step(2);'],
+    ['gust', DUEL + 'fresh(0,6); g.arena.startGust(1); step(215); view(0.4,1.9,10.5, 0,1.3,0); step(1);'],
+    ['crowd', "begin(); play('skirmish'); step(5); for (let i = 0; i < 6; i++) g.spawnFighter(1, ['ronin','samurai','ashigaru'][i % 3]); P.iframeT = 99; step(240); view(4.6,5,13, 0,1,2); step(2);"],
+    ['versus', "begin(); play('versus'); step(60);"],
+    ['night', DUEL + "g.weather.set('night'); view(0.4,1.7,7, 0,1.5,-10); step(3);"],
+    ['rain', DUEL + "g.weather.set('rain'); view(0.4,1.7,7, 0,1.5,-10); step(3);"],
+    ['snow', DUEL + "g.weather.set('snow'); view(-2.5,2.4,5, 3,0.6,-8); step(3);"],
+    ['menu-map', DUEL + 'g.openMainMenu(); step(2);'],
+  ] },
 ];
 
 const args = process.argv.slice(2);

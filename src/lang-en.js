@@ -296,6 +296,9 @@ export const EN = {
   'Geschmiedet': 'Forged', 'Dir fehlen # Ehre': 'You are # honour short', 'Erst wieder aufstehen': 'Get back on your feet first',
   'Entwurf – noch nicht geschmiedet': 'Draft – not forged yet',
   'Eigene Klinge': 'Own blade', 'Eigene Klinge nehmen': 'take your own blade',
+  // ---- bridge
+  'Nebelbrücke': 'Mist Bridge', 'Befestigte Brücke über der Schlucht': 'A fortified bridge over the gorge', 'schmal, Tore an beiden Enden, Lücken im Geländer': 'narrow, a gate at either end, gaps in the rail',
+  'Windstöße': 'gusts of wind', 'Nebel in der Schlucht': 'Mist in the gorge', 'Windstoß!': 'A gust!', 'Auf dieser Karte nicht spielbar': 'Not playable on this map',
 };
 
 /** Last resort for texts put together in ways not listed above: words that are safe to swap on their own. */

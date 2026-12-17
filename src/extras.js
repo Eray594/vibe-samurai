@@ -396,8 +396,7 @@ export class Replay {
 
   /** A camera position kept inside the yard (and off the ground). */
   inYard(p) {
-    const r = Math.hypot(p.x, p.z), max = 13.3;
-    if (r > max) { p.x *= max / r; p.z *= max / r; }
+    this.game.arena.keepCamera(p, 1);
     for (const [ox, oz, or] of this.game.arena.obstacles) { const dx = p.x - ox, dz = p.z - oz, d = Math.hypot(dx, dz); if (d < or + 0.3 && d > 1e-4 && p.y < 3) { p.x = ox + dx / d * (or + 0.3); p.z = oz + dz / d * (or + 0.3); } }
     p.y = Math.max(0.35, p.y);
     return p;
@@ -567,8 +566,7 @@ export class Versus {
     if (px * cx + pz * cz < 0) { this.side *= -1; px = -px; pz = -pz; }
     const dist = 4.6 + sep * 0.78;
     const want = _a.set(mid.x + px * dist, 2.3 + sep * 0.12, mid.z + pz * dist);
-    const r = Math.hypot(want.x, want.z);
-    if (r > 14) { want.x *= 14 / r; want.z *= 14 / r; }
+    g.arena.keepCamera(want, 0.3);
     this.camPos.lerp(want, dampFactor(3.5, dt));
     this.camLook.lerp(_b.set(mid.x, 1.15, mid.z), dampFactor(6, dt));
     g.camera.position.copy(this.camPos);

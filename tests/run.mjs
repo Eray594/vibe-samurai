@@ -28,7 +28,7 @@ if (args.includes('--list')) { for (const f of all) console.log(f.replace(/\.js$
 const COVERS = {
   'defense.js': ['defense', 'fuzz', 'layout'], 'goals.js': ['goals', 'rules', 'menu'], 'meta.js': ['menu', 'goals', 'rules', 'core'],
   'front.js': ['menu', 'language', 'layout'], 'i18n.js': ['language', 'english'], 'lang-en.js': ['language', 'english'],
-  'cliff.js': ['cliff'], 'cliffscape.js': ['cliff'], 'maps.js': ['cliff', 'menu'], 'extras.js': ['core', 'menu', 'rules', 'fuzz'],
+  'cliff.js': ['cliff'], 'cliffscape.js': ['cliff', 'bridge'], 'maps.js': ['cliff', 'bridge', 'menu'], 'bridge.js': ['bridge'], 'bridgescape.js': ['bridge'], 'extras.js': ['core', 'menu', 'rules', 'fuzz'],
   'breakables.js': ['core', 'leaks', 'fuzz'], 'mount.js': ['core', 'fuzz'], 'world.js': ['core', 'rules', 'human', 'fuzz'], 'effects.js': ['core', 'rules', 'leaks'], 'audio.js': ['core', 'human'], 'perf.js': ['core', 'leaks'],
 };
 const STYLE = ['layout', 'language', 'menu'];
@@ -153,7 +153,7 @@ async function runSuite(b, file) {
 }
 
 // the long suites first, so the browsers finish at about the same time; printed in the usual order
-const LONG = ['fuzz', 'core', 'defense', 'cliff'];
+const LONG = ['fuzz', 'core', 'defense', 'cliff', 'bridge'];
 const weight = (f) => { const i = LONG.findIndex((w) => f.includes(w)); return i < 0 ? LONG.length : i; };
 const queue = [...suites].sort((a, b) => weight(a) - weight(b));
 const results = new Map();

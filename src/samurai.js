@@ -759,9 +759,7 @@ export class Samurai {
       this.blendFrom[n] = { p: this.parts[n].position.clone(), q: this.parts[n].quaternion.clone() };
     }
     this.removeRagdoll();
-    const r = Math.hypot(pel.x, pel.z);
-    const s = r > 12.5 ? 12.5 / r : 1;
-    this.createCore(new THREE.Vector3(pel.x * s, 0, pel.z * s), yaw);
+    this.createCore(this.game.arena.keepIn(new THREE.Vector3(pel.x, 0, pel.z), 1.8), yaw);
     this.intent.yaw = yaw;
     this.state = 'active';
     this.balance = 0.4;
@@ -977,8 +975,7 @@ export class Samurai {
         const p = f.core.position, d = Math.hypot(p.x - tp.x, p.z - tp.z);
         if (d < bd) { bd = d; fx = tp.x - p.x; fz = tp.z - p.z; }
       }
-      const r = Math.hypot(tp.x, tp.z);
-      if (r > 11.5) { fx = -tp.z; fz = tp.x; }           // at the wall: along it
+      if (!this.game.arena.inside(tp.x, tp.z, 2.8)) { const n = this.game.arena.inward(tp.x, tp.z, T.a); fx = n.z; fz = -n.x; }           // at the wall: along it
       const l = Math.hypot(fx, fz);
       if (l > 1e-3) this.crawlDir.set(fx / l, 0, fz / l);
       this.crawlRest = bd > 9;                            // far enough away: lie there, spent

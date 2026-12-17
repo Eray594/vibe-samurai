@@ -405,7 +405,7 @@ export class Defense {
       if (this.traps.length >= MAX_TRAPS) return `Höchstens ${MAX_TRAPS} Fallen`;
       const p = this.spot();
       if (Math.hypot(p.x, p.z) < 1.7) return 'Zu nah am Schrein';
-      if (Math.hypot(p.x, p.z) > 12.2) return 'Zu nah an der Hofmauer';
+      if (!g.arena.inside(p.x, p.z, 2.1)) return 'Zu nah an der Hofmauer';
       if (Math.abs(Math.hypot(p.x, p.z) - FORT_R) < 0.7 && !GATES.some((gt) => Math.abs(angDiff(Math.atan2(p.x, p.z), gt.a)) < 0.2)) return 'Hier steht die Palisade';
       if (g.groundAt(p.x, p.z, 10) > 0 || g.arena.obstacles.some(([ox, oz, r]) => Math.hypot(p.x - ox, p.z - oz) < r + 0.3)) return 'Hier ist kein Platz';
       if (this.towers.some((t) => Math.hypot(p.x - t.x, p.z - t.z) < 1.5)) return 'Hier steht ein Turm';
@@ -447,8 +447,7 @@ export class Defense {
     // beside the player; if something stands there, the other side, behind, or right where the player is
     for (const [sx, sz] of [[side, 0], [-side, 0], [0, -1], [0.4 * side, 0]]) {
       p.set(me.x + (-f.z * sx + f.x * sz) * 1.3, 0, me.z + (f.x * sx + f.z * sz) * 1.3);
-      const r = Math.hypot(p.x, p.z);
-      if (r > 12) p.multiplyScalar(12 / r);
+      g.arena.keepIn(p, 2.3);
       if (g.spotFree(p.x, p.z)) break;
     }
     const k = g.spawnFighter(0, null, p, S.type);

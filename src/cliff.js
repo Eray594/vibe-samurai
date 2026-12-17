@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import { Arena, WALL_R } from './arena.js';
-import { G, materials, setGroup } from './physics.js';
+import { materials, setGroup } from './physics.js';
 
 /** Where the rock ends. The fence stands a little inside of it. */
 export const EDGE_R = 15.0;
@@ -20,8 +20,6 @@ export const BELL = { x: 6.7, z: -6.0, y: 1.55, reach: 6.5, cd: 10 };
 export const ROCK = { x: -7.1, z: 4.7, w: 2.6, top: 2.6, step: { dx: 1.85, w: 1.1, d: 1.6, top: 0.95 } };
 /** Where the maples stand. */
 export const TREES = [1.9, 3.6, 5.0].map((a) => [Math.sin(a) * 11.4, Math.cos(a) * 11.4]);
-const VOID_Y = -40;          // what has fallen this far is left lying there, out of sight
-const HOLD_R = 13.9;         // nobody who is not the player walks closer to an open edge than this
 const angDiff = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 const isOpenSeg = (i) => OPEN.some(([i0, n]) => ((i - i0 + SEG) % SEG) < n);
 
@@ -49,7 +47,7 @@ export class CliffBase extends Arena {
     return { straw: [[-3.2, 9.4], [-4.6, 8.2], [3.8, -9.6]], bamboo: [[-9.9, -1.2], [-10.4, -0.6], [-9.7, -0.4], [8.9, 2.6], [9.5, 2.2], [9.2, 3.1]] };
   }
 
-  solidAt(x, z) { return x * x + z * z < EDGE_R * EDGE_R; }
+  solidAt(x, z) { return x * x + z * z <= EDGE_R * EDGE_R; }
 
   /** Is the rim open in this direction? `margin` widens the opening by that many metres on each side. */
   openAt(x, z, margin = 0) {
@@ -65,8 +63,7 @@ export class CliffBase extends Arena {
   buildGround(scene, world) {
     // the floor is the same endless plane as in the yard, but in a group of its own: whatever is
     // out beyond the edge stops colliding with it (see step) and falls
-    const gb = this.addGroundPlane(world);
-    gb.collisionFilterGroup = G.GROUND;
+    this.addVoidGround(world);
     this.drawGround(scene);
   }
 
@@ -138,41 +135,6 @@ export class CliffBase extends Arena {
     g.callout('DIE GLOCKE DRÖHNT!', new THREE.Vector3(B.x, 2.6, B.z), 'parry');
     if (n && who?.isPlayer) g.ach?.add('bell');
     return true;
-  }
-
-  // ---------------------------------------------------------------- the edge
-  /** Everyone but the player keeps his feet away from an open edge, as long as he has them under him. */
-  holdBack(k) {
-    const b = k.core, p = b.position, r = Math.hypot(p.x, p.z);
-    if (r < HOLD_R - 0.7 || !this.openAt(p.x, p.z, 0.5)) return;
-    const ox = p.x / r, oz = p.z / r, mv = k.intent.move;
-    const d = mv.x * ox + mv.z * oz;
-    if (d > 0) { mv.x -= ox * d; mv.z -= oz * d; }
-    if (r > HOLD_R) {
-      const v = b.velocity, dv = v.x * ox + v.z * oz;
-      if (dv > 0) { v.x -= ox * dv; v.z -= oz * dv; }
-    }
-  }
-
-  /** Before every physics step: what is out over the edge no longer rests on the floor. */
-  step() {
-    const R2 = EDGE_R * EDGE_R;
-    for (const b of this.game.world.bodies) {
-      if (b.mass <= 0) continue;
-      const p = b.position;
-      if (p.x * p.x + p.z * p.z > R2) {
-        if (b.collisionFilterMask & G.GROUND) b.collisionFilterMask &= ~G.GROUND;
-        b.overVoid = true;
-        if (p.y < VOID_Y) { p.y = VOID_Y; b.velocity.set(0, 0, 0); b.angularVelocity.set(0, 0, 0); }
-      } else if (b.overVoid) {
-        // back over the rock (a body that swung out and in again), unless it is already below it
-        if (p.y > -0.25) { b.overVoid = false; b.collisionFilterMask |= G.GROUND; }
-        else {
-          if (b.collisionFilterMask & G.GROUND) b.collisionFilterMask &= ~G.GROUND;
-          if (p.y < VOID_Y) { p.y = VOID_Y; b.velocity.set(0, 0, 0); b.angularVelocity.set(0, 0, 0); }
-        }
-      }
-    }
   }
 
   /** The boulder to climb: the same two standable boxes as the yard's podium, somewhere else. */

@@ -110,7 +110,7 @@ function lattice(NA, NJ, fn) {
 }
 
 /** Moss and scrub where a rock skin lies flat enough to hold them: `veg(x, y, z)` gives the colour to grow there. */
-function greenTops(g, veg, from = 0.5, to = 0.85) {
+export function greenTops(g, veg, from = 0.5, to = 0.85) {
   const nor = g.attributes.normal, col = g.attributes.color, pos = g.attributes.position;
   for (let i = 0; i < col.count; i++) {
     const k = sstep(from, to, nor.getY(i));
@@ -206,7 +206,7 @@ function capGeo(w, h) {
 }
 
 /** A fir for the far peaks: the yard's conifer with fewer boughs (it is never seen close). Trunk and all, to be instanced. */
-function firGeo(R) {
+export function firGeo(R) {
   const C = new Cards(), H = 9, Y0 = 1.7, TIERS = 5;
   for (let t = 0; t < TIERS; t++) {
     const f = t / (TIERS - 1), y = Y0 + (H - Y0 - 1.3) * Math.pow(f, 0.9), L0 = 2.9 * (1 - f) + 0.75, nb = f < 0.4 ? 5 : 4, a0 = R() * 6.28;
@@ -247,7 +247,7 @@ function firGeo(R) {
 }
 
 /** Cut-out cards gathered into one geometry. */
-class Cards {
+export class Cards {
   constructor() { this.pos = []; this.nor = []; this.uv = []; this.col = []; this.idx = []; }
   geo() {
     const g = new THREE.BufferGeometry();
@@ -264,7 +264,7 @@ class Cards {
  * A mountain pine that has had to fight for its place: a trunk bent out from the rock and up, a few
  * level limbs, and at the end of each a flat cushion of needles. `out` is the direction away from the rock.
  */
-function growPine(R, wood, C, root, out, s) {
+export function growPine(R, wood, C, root, out, s) {
   const ox = Math.sin(out), oz = Math.cos(out), tx = oz, tz = -ox;
   const P = (o, u, t) => V3(root.x + (ox * o + tx * t) * s, root.y + u * s, root.z + (oz * o + tz * t) * s);
   const b = R.range(-0.7, 0.7), lean = R.range(0.7, 1.3);

@@ -69,7 +69,7 @@ await evaluate(`(() => {
     const now = { n: g.npcs.length, air: !!P.airborne, state: P.state, corpses: g.corpses.length, q: g.quality.level };
     if (now.air && !R.prev.air) R.air++;
     if (P.fell && !R.prev.fell) R.falls++;
-    if (act && Math.hypot(P.core.position.x, P.core.position.z) > 14.4 && !g.arena.abyss) R.out++;
+    if (act && !g.arena.inside(P.core.position.x, P.core.position.z, -0.1) && !g.arena.abyss) R.out++;
     R.frames.push([+(a - R.t0).toFixed(0), +gap.toFixed(1), +(b - a).toFixed(1), now.n - (R.prev.n ?? now.n), now.air !== R.prev.air ? (now.air ? 'jump' : 'land') : '', now.q !== (R.prev.q ?? now.q) ? 'quality ' + R.prev.q + '>' + now.q : '', +sp.toFixed(1)]);
     R.prev = { ...now, fell: P.fell };
   };
