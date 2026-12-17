@@ -241,6 +241,7 @@ export class Perks {
       g.player.inj.armor = skin.prot;
     }
     if (g.ctl) { g.ctl.maxHeals = own('heal') ? 4 : 3; g.ctl.heals = Math.max(g.ctl.heals, Math.min(g.ctl.heals + 1, g.ctl.maxHeals)); }
+    g.features?.call('base');          // what features add to the base values (a school, a forged blade)
   }
 
   offer() {

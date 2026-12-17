@@ -11,6 +11,8 @@
 //   prewarm(group)               once at load: add one of every model / material it will ever show to `group`,
 //                                so no shader is built and no texture uploaded in the middle of play
 //   wipe()                       the player deletes all progress
+//   base()                       the player's base values were just rebuilt (Perks.reset, also mid-run through
+//                                Perks.rebase): put lasting bonuses back on top (game.perk, player.postureMax ...)
 //   record(mode)                 text for the record line on the mode's card in the main menu
 //
 //   enter(mode) / leave(mode)    a mode it owns was switched on / off (leave: take everything away again)
