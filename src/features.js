@@ -6,6 +6,8 @@
 //   key            short name; the feature is reachable as game[key]
 //   modes          { <modeKey>: { name, call, run?, card?: { glyph, title, text }, tokens? } }  modes it owns
 //                  (run: scored, death ends it; card: a card in the main menu; tokens: attackers at once)
+//                  (nemesis: true = whoever fells the player here is remembered and nemeses return in it, see nemesis.js;
+//                  'manual' = remembered, but one only comes when the mode calls game.nemesis.spawn itself)
 //
 //   ui()                         once, after the menus exist: build panels, add sections to game.menu.el
 //   prewarm(group)               once at load: add one of every model / material it will ever show to `group`,
@@ -30,6 +32,7 @@
 //   guard(D, A, how)             A's blow met D's guard: how = 'deflect' | 'slip' | 'block'
 //   damage(raw, k, attacker, zone, kind)   return the severity to use (a multiplier point for wounds)
 //   hit(k, attacker, sev, zone, kind, ev)  k was wounded (attacker may be null: a thrown thing, fire)
+//   block(p, k, attacker)        return the chance (0..1) that opponent k gets his guard up against the attack he sees coming
 //   dodge(k, perfect)            someone stepped out of a blow
 //   kill(e)                      an opponent (team 1) was counted as defeated
 //   death(k, point)              anyone died

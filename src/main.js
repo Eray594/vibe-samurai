@@ -1286,6 +1286,7 @@ class Game {
     if (hit.iframeT > 0) { if (hit.isPlayer) this.callout('AUSGEWICHEN!', null, 'parry'); return; }
     const point = from.clone().addScaledVector(dir, hd);
     const { sev, ev } = hit.inj.wound('torso', hit.isPlayer ? 0.6 : 0.85, 'thrust', 1.4);
+    this.features.call('hit', hit, k, sev, 'torso', 'thrust', ev);
     hit.hitFlash = 1;
     hit.addWound('torso', point, dir, sev, 'thrust');
     this.effects.blood(point, dir, 40 + sev * 80, 1.4);
