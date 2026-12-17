@@ -2490,6 +2490,7 @@ class Game {
       for (const k of this.fighters) k.physicsStep(FIXED_DT);
       this.arena.step();
       this.world.step(FIXED_DT);
+      for (const k of this.fighters) k.capSpeed();
       this.time += FIXED_DT;
       this.processContacts();
       this.acc -= FIXED_DT;

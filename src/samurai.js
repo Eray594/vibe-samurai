@@ -123,6 +123,12 @@ const UP_AXIS = new THREE.Vector3(0, 1, 0);
 const drift = (t, seed) => Math.sin(t * 1.3 + seed) * 0.5 + Math.sin(t * 2.17 + seed * 1.7) * 0.3 + Math.sin(t * 0.53 + seed * 0.3) * 0.2;
 const STANCE_PART = 0.6;         // share of a stride the foot spends on the ground
 
+function capBody(b, max) {
+  const v = b.velocity, l2 = v.x * v.x + v.y * v.y + v.z * v.z;
+  if (l2 > max * max) { const f = max / Math.sqrt(l2); v.x *= f; v.y *= f; v.z *= f; }
+  else if (l2 !== l2) { v.set(0, 0, 0); b.angularVelocity.set(0, 0, 0); }      // (not a number: stop it rather than spread it)
+}
+
 export class Samurai {
   constructor(game, opts) {
     this.game = game;
@@ -641,6 +647,15 @@ export class Samurai {
   }
 
   // ---------------------------------------------------------------- hits
+  /**
+   * Nothing in a fight moves a body faster than this. Two shapes that start inside each other, or a solver
+   * that loses its footing, can: then the body is slowed at once instead of crossing the map in a blink.
+   */
+  capSpeed() {
+    if (this.state === 'active') capBody(this.core, 40);
+    else for (const n in this.ragBodies) capBody(this.ragBodies[n], 48);
+  }
+
   stagger(dv, worldPoint, balanceLoss, duration = 0.5) {
     if (this.state !== 'active') return;
     const b = this.core;
