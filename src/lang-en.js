@@ -237,6 +237,9 @@ export const EN = {
   'Rauchbombe': 'Smoke bomb', '· wer nichts sieht, greift nicht an · ein Treffer auf Benommene:': '· who cannot see does not attack · a hit on a dazed opponent:', 'Haltung bricht': 'breaks his posture',
   'Wolkengipfel: Gegner über die': 'Cloud Peak: knock opponents over the', 'offene Kante': 'open edge', 'stoßen · die': '· strike the', 'Glocke': 'bell',
   'schlagen: alle in der Nähe taumeln': 'and everyone near it staggers',
+  // ---- bridge
+  'Nebelbrücke': 'Mist Bridge', 'Befestigte Brücke über der Schlucht': 'A fortified bridge over the gorge', 'schmal, Tore an beiden Enden, Lücken im Geländer': 'narrow, a gate at either end, gaps in the rail',
+  'Windstöße': 'gusts of wind', 'Nebel in der Schlucht': 'Mist in the gorge', 'Windstoß!': 'A gust!', 'Auf dieser Karte nicht spielbar': 'Not playable on this map',
 };
 
 /** Last resort for texts put together in ways not listed above: words that are safe to swap on their own. */

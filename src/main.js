@@ -13,6 +13,7 @@ import { WEAPONS, WEAPON_ORDER, Weapon, buildWeaponModel } from './weapons.js';
 import { buildParts, faceTextures } from './figure.js';
 import { Arena } from './arena.js';
 import { CliffArena } from './cliffscape.js';
+import { BridgeArena } from './bridgescape.js';
 import { MAPS, chosenMap } from './maps.js';
 import { Effects } from './effects.js';
 import { AudioFX } from './audio.js';
@@ -116,7 +117,7 @@ class Game {
     this.ach = new Achievements(this);
     this.tutorial = new Tutorial(this);
     this.map = chosenMap(this.settings);
-    this.arena = this.map === 'cliff' ? new CliffArena(this) : new Arena(this);
+    this.arena = new ({ cliff: CliffArena, bridge: BridgeArena }[this.map] || Arena)(this);
     this.platforms = this.arena.buildPlatforms?.() ?? buildPlatforms(this);
     this.effects.solidAt = (x, z) => this.arena.solidAt(x, z);
     // dust, drops and stains come to rest on whatever is under them (the podium, the boulder), not on the floor below it
@@ -1607,8 +1608,9 @@ class Game {
     if (!this.arena.abyss) return;
     for (const k of this.fighters) {
       if (k.fell || k.disposed) continue;
-      const p = k.state === 'active' ? k.core.position : k.ragBodies?.pelvis?.position;
-      if (!p || p.y > -2.2 || this.arena.solidAt(p.x, p.z)) continue;
+      const b = k.state === 'active' ? k.core : k.ragBodies?.pelvis, p = b?.position;
+      // (whoever went over the edge and drifted back in under it is falling all the same: nothing holds him there)
+      if (!p || p.y > -2.2 || (this.arena.solidAt(p.x, p.z) && !b.overVoid)) continue;
       k.fell = true;
       const wasDead = k.dead;
       const at = _a.set(p.x, 0.4, p.z);
@@ -2080,6 +2082,7 @@ class Game {
       type: $('enemy-type'), labels: $('labels'), reticle: $('reticle'), kanji: $('kanji'), flash: $('flash'),
       slow: $('btn-slow'), callouts: $('callouts'), weather: $('weather-label'), quality: $('quality-label'), rank: $('rank-label'), stamina: $('stamina-fill'), staminaBox: $('stamina'),
     };
+    this.ui.weather.textContent = this.weather.name;      // (a map may have its own name for the light it starts in)
     const start = () => { if (this.started || this.picked) this.resume(); };      // also when the browser refused the mouse at first
     this.canvas.addEventListener('click', start);
     document.addEventListener('pointerlockchange', () => {

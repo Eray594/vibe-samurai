@@ -33,7 +33,9 @@ const hammer = (mode, frames) => {
   check(`Zufallseingaben im Modus „${mode}“: nichts bricht`, bad === '', `${bad} · SEED=${seed0}`);
   check(`… und der Modus ist noch derselbe`, g.mode === mode, g.mode);
 };
-for (const mode of ['duel', 'skirmish', 'survival', 'chaos', 'versus', 'training', 'defense', 'daily', 'tutorial']) hammer(mode, mode === 'chaos' ? 700 : 1000);
+// (a map may have no room for a mode: that one is left out there)
+const { MAPS } = await import('/src/maps.js');
+for (const mode of ['duel', 'skirmish', 'survival', 'chaos', 'versus', 'training', 'defense', 'daily', 'tutorial']) if (!MAPS[g.map].without?.includes(mode)) hammer(mode, mode === 'chaos' ? 700 : 1000);
 
 // ---- leaving modes leaves nothing behind
 if (g.mainMenu || !g.started) { g.started = true; g.input.locked = true; }
