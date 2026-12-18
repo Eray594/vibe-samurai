@@ -46,11 +46,22 @@
 //   stands()                     the player is down: return true when someone else carries the fight on (a second
 //                                human): then it does not count as down — no end of the run, no restart, no down()
 //   tokens(team)                 return how many of that side may attack at once (or nothing)
+//   mind(brain, dt)              return true when it thought for this opponent this frame (wrote k.intent itself, as
+//                                Brain.update would): the Brain then does nothing. Asked once the fighter is on his feet
+//                                and neither held nor bound (stealth.js: a guard who has noticed nothing does not fight)
+//   finisher(k)                  return an opponent k may finish with one blow right now although his guard is not
+//                                broken (asked first by game.findFinisherTarget, every frame: keep it cheap)
+//   hush(k, kind)                return true to keep k's voice down this once (kind as in game.cryOut)
+//   unshaken(k)                  return true when opponent k does not lose heart at what just happened near him
+//                                (asked by game.spreadFear for everyone in reach: he has noticed nothing of it)
 //
 // Fields on a fighter that a feature may set (the fighter itself never does):
 //   k.leftHand     a point in the fighter's own frame (as POSES in combat.js) the left hand goes to instead of the
 //                  long grip or hanging free: something is carried in it (the second sword of schools.js)
 //   k.bothSides    his guard has no wrong side (main.js guardHit)
+//   k.sneak        creeping: he sits deep in the knees and moves at half the pace (samurai.js)
+//   k.relaxed      stands upright, not in the fighting crouch (the player's controller sets it with the sword sheathed;
+//                  a feature may set it on an opponent it thinks for)
 //
 // Rules for a feature (they are what keeps the game fluid): no object made per frame (keep scratch vectors),
 // no DOM write unless the text really changed, no material / geometry / texture made after load that prewarm

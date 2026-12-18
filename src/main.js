@@ -994,6 +994,7 @@ class Game {
    */
   cryOut(k, kind, chance = 1) {
     if (this.settings.voices === false) return false;
+    if (k && this.features.ask('hush', k, kind)) return false;      // (a feature keeps this one quiet: a throat cut from behind)
     if (!k || k.isStructure || this.time - (k.cryAt ?? -9) < (kind === 'moan' ? 4 : 1.6) || Math.random() > chance) return false;
     const at = k.parts.torso.position, cam = this.camera, e = cam.matrixWorld.elements;
     const dx = at.x - cam.position.x, dz = at.z - cam.position.z, d = Math.hypot(dx, dz);
@@ -1085,6 +1086,7 @@ class Game {
   // ------------------------------------------------------------------ finishing blow
   /** An opponent whose guard is broken, close enough to be finished. */
   findFinisherTarget(k) {
+    const own = this.features.ask('finisher', k); if (own) return own;      // (someone a feature hands over: a guard taken from behind)
     const me = k.getPos(_a);
     let best = null, bd = 3.4;
     for (const f of this.fighters) {
@@ -1309,7 +1311,7 @@ class Game {
     let n = 0;
     for (const e of this.npcs) {
       if (e.team !== 1 || e.state !== 'active' || e.dead || e.human || e.mountH > 0 || !e.brain) continue;
-      if (e.getPos(_a).distanceTo(pos) > radius) continue;
+      if (e.getPos(_a).distanceTo(pos) > radius || this.features.ask('unshaken', e)) continue;      // (too far, or a feature's man who has seen nothing of it)
       if (Math.random() < power * (1 - (e.kind?.courage ?? 0.7))) { e.brain.fearT = rand(4, 8); e.brain.runner.cancel(); n++; }
     }
     if (n) this.callout(n > 1 ? 'SIE WEICHEN ZURÜCK!' : 'ER WEICHT ZURÜCK!', null, 'small');

@@ -478,7 +478,7 @@ export class Samurai {
     // kamae: sit into the knees with a blade in hand, deeper while cutting, taller when running
     // a broken guard drops a fighter almost to one knee
     this.kneelT = Math.max(0, this.kneelT - dt);
-    const sit = this.slideT > 0 || this.rollT > 0 ? 0.36 : this.dashT > 0 ? 0.2 : this.kneelT > 0 ? 0.4 : this.brokenT > 0 ? 0.34 : !this.weapon?.attached || this.relaxed ? 0.02 : this.sprinting ? 0.03 : this.attackPhase === 'strike' ? 0.12 : this.attackPhase ? 0.09 : this.intent.mode === 'parry' ? 0.11 : 0.07;
+    const sit = this.slideT > 0 || this.rollT > 0 ? 0.36 : this.dashT > 0 ? 0.2 : this.kneelT > 0 ? 0.4 : this.brokenT > 0 ? 0.34 : this.sneak ? 0.27 : !this.weapon?.attached || this.relaxed ? 0.02 : this.sprinting ? 0.03 : this.attackPhase === 'strike' ? 0.12 : this.attackPhase ? 0.09 : this.intent.mode === 'parry' ? 0.11 : 0.07;
     this.crouch += (sit - this.crouch) * dampFactor(this.dashT > 0 ? 26 : 9, dt);
     this.brokenT = Math.max(0, this.brokenT - dt);
     const guardUp = this.guarding;
@@ -577,7 +577,7 @@ export class Samurai {
     // --- horizontal locomotion
     const mv = this.intent.move;
     if (!this.isPlayer && !this.human && this.staggerT <= 0 && this.game.arena?.abyss) this.game.arena.holdBack(this);
-    const mob = 0.2 + 0.8 * legs;
+    const mob = (0.2 + 0.8 * legs) * (this.sneak ? 0.5 : 1);       // (creeping, see features.js: half the pace)
     const grip = this.mountH > 0 ? 1 : (this.game.grip ?? 1);       // rain: the gravel is slick
     let ax = (mv.x * mob - b.velocity.x) * 14 * grip, az = (mv.z * mob - b.velocity.z) * 14 * grip;
     let maxA = 34 * (0.25 + 0.75 * bal) * (0.4 + 0.6 * legs) * (0.3 + 0.7 * grip);

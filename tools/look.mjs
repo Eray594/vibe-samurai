@@ -64,6 +64,7 @@ const GROUPS = [
     ['forge', DUEL + "g.progress.honor = 100; const F = g.forge; F.draft = { len: 0.6, weight: -0.5, sori: 0.8, grip: 0.3, tsuba: 1, ito: 3, name: 'Kotetsu' }; F.forge(); F.draft.len = -0.4; F.draft.weight = 0.7; F.fill(); F.refresh(); g.input.locked = false; step(2); g.menu.toggle(true); document.querySelector('#forge-head').scrollIntoView();"],
     ['death', "begin(); play('survival'); step(5); P.inj.wound('torso', 9, 'cut', 0); step(150);"],
     ['english-hud', DUEL + "g.i18n.set('en'); step(2); await new Promise((r) => setTimeout(r, 30));"],
+    ['stealth', "begin(); play('stealth'); g.stealth.begin({ night: 2, commander: { type: 'daimyo', x: 0, z: -3.5, yaw: 2.6 }, guards: [{ type: 'ronin', x: -2.6, z: 1.2, yaw: 0.5 }, { type: 'ashigaru', x: 3, z: 0.5, yaw: -2.2 }, { type: 'archer', x: 4.5, z: -5, yaw: 0 }] }); g.input.locked = true; g.started = true; step(20); fresh(-1.6, 4.6); P.sneak = 1; g.stealth.recs[2].meter = 0.7; g.stealth.suspect(g.stealth.recs[2], 3, 3, false); g.stealth.raise(g.stealth.recs[3], false); g.stealth.recs[3].k.brain.update = () => {}; P.iframeT = 99; step(50);"],
     ['nemesis', NEM],
     ['nemesis-dojo', NEM + "g.input.locked = false; step(2); g.menu.toggle(true); g.menu.el.querySelector('.card').scrollTop = 9999;"],
   ] },

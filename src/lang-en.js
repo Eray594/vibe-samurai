@@ -318,6 +318,16 @@ export const EN = {
   'weicht viel aus': 'dodges a lot', 'offene Deckung': 'open guard', 'liebt Schulterhiebe': 'loves shoulder cuts', 'liebt Scheitelhiebe': 'loves overhead cuts',
   'liebt Querhiebe': 'loves level cuts', 'liebt steigende Hiebe': 'loves rising cuts', 'liebt Feger': 'loves sweeps', 'liebt Stiche': 'loves thrusts',
   'liebt Drehhiebe': 'loves spinning cuts', 'liebt schwere Hiebe': 'loves heavy blows', 'vielseitig': 'varied', 'lange Ketten': 'long chains', 'tritt gern': 'likes to kick',
+  // ---- stealth
+  'Schleichen': 'Stealth', 'Nachts ins Lager: töte den Hauptmann, ohne dass es jemand merkt': 'Into the camp by night: kill the commander without anyone noticing',
+  'Hauptmann': 'Commander', 'Verborgen': 'Hidden', 'Bemerkt': 'Noticed', 'Gejagt': 'Hunted',
+  'Nacht #': 'Night #', 'Wachen: #': 'Guards: #', 'Alarm: ja': 'Alarm: yes', 'Alarm: nein': 'Alarm: no', 'ALARM!': 'ALARM!',
+  'Töte den Hauptmann. Bleib ungesehen.': 'Kill the commander. Stay unseen.', 'Keine Wache darf übrig bleiben.': 'No guard may be left standing.',
+  'Nacht # geschafft': 'Night # done', '# getötet': '# killed', 'ungesehen': 'unseen', '#× Alarm': 'alarm ×#',
+  'Hauptmann gefallen': 'Commander down', 'Lager gefallen': 'Camp taken', 'Eine Leiche!': 'A body!',
+  'Gefallen in Nacht #': 'Fell in night #', 'Rekord: Nacht #': 'Record: night #', 'ungesehen: Nacht #': 'unseen: night #',
+  'Schleichen:': 'Stealth:', 'ducken ·': 'crouch ·', 'im Rücken einer Wache:': 'behind a guard:',
+  'lautloser Todesstoß': 'silent finishing blow', 'Kunai lenkt ab': 'kunai distracts',
 };
 
 /** Last resort for texts put together in ways not listed above: words that are safe to swap on their own. */

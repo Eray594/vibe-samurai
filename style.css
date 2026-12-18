@@ -597,3 +597,48 @@ body.cine #shadow-hud { opacity: 0; }
 @media (max-height: 480px) { .mode-card { min-height: 0; padding: 6px 10px; } .mode-card i { font-size: 26px; } #overlay h1 { font-size: 28px; } }
 /* (scroll bars in the game's own colours: the bright system bar tore a hole into the dark panels) */
 #overlay .card, #menu .card, #menu, #help { scrollbar-width: thin; scrollbar-color: #5a4636 transparent; }
+/* ---- stealth: the display under the bar (hidden / noticed / hunted, guards left), the marks over the guards' heads */
+#stealth {
+  position: fixed; left: 50%; top: calc(var(--bar, 100px) + 8px); transform: translateX(-50%); display: none; flex-direction: column; align-items: center; gap: 3px;
+  padding: 5px 12px 6px; background: var(--panel); border: 1px solid var(--edge); border-top: 2px solid #7f9bd8; border-radius: 4px; white-space: nowrap; pointer-events: none;
+}
+#stealth.show { display: flex; }
+#stealth .row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+#stealth i { font-style: normal; font-family: var(--mincho); font-weight: 900; font-size: 20px; line-height: 1; color: #9fb6ea; }
+#stealth .st { min-width: 92px; font-weight: normal; letter-spacing: 3px; text-transform: uppercase; color: #9fb6ea; }
+#stealth .track { width: 110px; height: 7px; background: rgba(0,0,0,0.6); border: 1px solid rgba(190,150,96,0.25); }
+#stealth .track u { display: block; height: 100%; width: 0; background: #ffcf7a; transition: width .12s linear; }
+#stealth .ct { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+#stealth .sn { pointer-events: auto; padding: 2px 8px; font: inherit; font-size: 11px; color: var(--muted); background: rgba(0,0,0,0.35); border: 1px solid var(--edge); border-radius: 3px; cursor: pointer; }
+#stealth .sn.on { color: var(--ink); border-color: #7f9bd8; background: rgba(60,80,130,0.45); }
+#stealth[data-st="1"] { border-top-color: #ffcf7a; }
+#stealth[data-st="1"] i, #stealth[data-st="1"] .st { color: #ffcf7a; }
+#stealth[data-st="2"] { border-top-color: var(--blood); }
+#stealth[data-st="2"] i, #stealth[data-st="2"] .st { color: #ff5a4a; }
+#stealth[data-st="2"] .track u { background: #ff5a4a; }
+#stealth .msg { display: none; font-style: normal; font-size: 12px; color: var(--ink); letter-spacing: 1px; }
+#stealth .msg.show { display: block; }
+#stealth .msg b { font-weight: normal; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-right: 10px; }
+body.cine #stealth, body.choosing #stealth { opacity: 0; }
+body.touch #stealth .sn kbd { display: none; }
+body.touch #stealth .sn { padding: 7px 12px; font-size: 12px; }
+body.touch #stealth { left: auto; right: 62px; transform: none; align-items: flex-end; z-index: 3; }      /* (clear of the state panel on the left and the pause button) */
+#stealth { z-index: 1; }      /* (name tags pass behind the display, not over it) */
+body[data-playing="stealth"] #nem-banner { top: calc(var(--bar, 100px) + 74px); }
+@media (max-width: 900px), (max-height: 480px) {
+  #stealth { padding: 3px 8px 4px; }
+  #stealth .row { gap: 7px; font-size: 12px; }
+  #stealth .st { min-width: 0; letter-spacing: 2px; }
+  #stealth .track { width: 60px; }
+  #stealth .ct { font-size: 11px; letter-spacing: 0; }
+}
+.tag .st-aw { position: absolute; left: 50%; bottom: 100%; width: 26px; margin: 0 0 3px -13px; display: flex; flex-direction: column; align-items: center; opacity: 0; transition: opacity .15s; }
+.tag .st-aw b { font-family: var(--mincho); font-weight: 900; font-size: 22px; line-height: 1; color: #ffcf7a; text-shadow: 0 0 5px #000, 0 0 2px #000; }
+.tag .st-aw u { display: block; height: 3px; width: 0; background: #ffcf7a; box-shadow: 0 0 3px #000; align-self: flex-start; }
+.tag .st-aw.s1, .tag .st-aw.s2, .tag .st-aw:not(.m0) { opacity: 1; }
+.tag .st-aw.s0 b { opacity: .7; font-size: 17px; }
+.tag .st-aw.s2 b { color: #ff4a3a; font-size: 26px; }
+.tag .st-aw.s2 u { display: none; }
+.tag .st-aw.m1 u { width: 12%; } .tag .st-aw.m2 u { width: 25%; } .tag .st-aw.m3 u { width: 37%; } .tag .st-aw.m4 u { width: 50%; }
+.tag .st-aw.m5 u { width: 62%; } .tag .st-aw.m6 u { width: 75%; } .tag .st-aw.m7 u { width: 87%; } .tag .st-aw.m8 u { width: 100%; }
+.tag.st-boss .nm { opacity: .95; color: var(--gold); letter-spacing: 2px; }

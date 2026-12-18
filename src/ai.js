@@ -154,6 +154,7 @@ export class Brain {
       k.attackPhase = null; k.atk = null; k.aimT = 0;
       return;
     }
+    if (game.features.ask('mind', this, dt)) return;      // a feature thinks for him this frame (a guard who has noticed nothing yet)
 
     this.targetT -= dt;
     const t0 = this.target;
