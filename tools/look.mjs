@@ -26,6 +26,8 @@ const KILL = "for (const e of g.livingEnemies) e.inj.wound('torso', 9, 'cut', 0)
 const DUEL = "begin(); play('duel'); g.standoff.cancel(); step(40);";
 const NEM = "begin(); play('survival'); step(5); for (const e of g.npcs) e.brain.update = () => {}; { const N = g.nemesis; N.data.alive.push({ id: 1, name: 'Kagetora', epi: 'scar', type: 'ronin', weapon: 'katana', style: 1, level: 2, kills: 2, met: 1, born: 0, seen: 0, marks: ['head', 'armR'], know: { n: 40, cuts: { kesaR: 0.6 }, thrust: 0.4, sweep: 0, heavy: 0.1 } }); N.data.dead.push({ id: 2, name: 'Tessai', epi: 'arm', type: 'samurai', weapon: 'nodachi', style: 0, level: 3, kills: 4, met: 3, born: 0, seen: 0, marks: [], know: null, how: 'Enthauptet' }); N.refresh(); const k = N.spawn(N.list[0], V(0, 0, 0.6).clone()); k.brain.update = () => {}; k.intent.yaw = Math.PI; N.show('Ein Erzfeind kehrt zurück', N.list[0], N.standing(N.list[0]), N.taunt(N.list[0])); } fresh(0, 3.4); P.iframeT = 99; step(30);";
 // [name, snippet]; a group is one page load: { map, size, touch }
+// (the Rōnin-Reise in the middle of a road: wounded, with some Mon)
+const JOURNEY = "begin(); play('journey'); step(5); const J = g.journey; J.start(12345); step(3); J.trip.mon = 64; J.trip.inj.p = [0, 0.3, 0, 0.75, 0.5, 0]; J.trip.inj.blood = 0.8; ";
 const GROUPS = [
   { key: 'yard', scenes: [
     ['menu', ''],
@@ -57,6 +59,8 @@ const GROUPS = [
     ['versus', "begin(); play('versus'); step(60);"],
     ['coop', "begin(); play('survival'); step(20); g.coop.input.sim.add('Join'); step(2); g.coop.input.sim.clear(); step(5); P.iframeT = 99; g.coop.p2.iframeT = 99; g.coop.p2.resetTo(V(3.5,0,2.5), 0); g.coop.ctl2.reset(); fresh(0, 4); P.iframeT = 99; step(150); g.coop.input.sim.add('LMB'); step(14); g.coop.input.sim.clear();"],
     ['shadow', "begin(); play('shadow'); step(3); g.standoff.cancel(); const k = g.shadow.foe; k.brain.update = () => {}; fresh(0.6, 0.4); P.iframeT = 99; step(50); view(2.3,1.5,1.4, 0.1,1.0,-2.2); step(2);"],
+    ['journey-road', JOURNEY + "J.trip.path = [1, 4, 5, 7]; J.trip.at = 7; g.resetArena(); step(5);"],
+    ['journey-smith', JOURNEY + "J.trip.path = [1, 4, 5, 7, 10, 11, 13, 15]; J.trip.at = 15; J.trip.node = 17; g.resetArena(); step(5);"],
     ['pause', DUEL + 'g.input.locked = false; step(3);'],
     ['dojo', DUEL + 'g.input.locked = false; step(2); g.menu.toggle(true);'],
     ['dojo-schools', DUEL + "g.progress.honor = 900; g.schools.buy('niten'); g.input.locked = false; step(2); g.menu.toggle(true); document.getElementById('schools').scrollIntoView({ block: 'center' });"],
@@ -80,6 +84,7 @@ const GROUPS = [
     ['defense-build', "begin(); play('defense'); step(40);"],
     ['pause', "begin(); play('survival'); step(20); g.touch.release(); g.input.locked = false; step(3);"],
     ['nemesis', NEM],
+    ['journey-road', JOURNEY + "J.trip.path = [1, 4, 5, 7]; J.trip.at = 7; g.resetArena(); step(5);"],
   ] },
   { key: 'cliff', map: 'cliff', scenes: [
     ['duel-hud', DUEL],

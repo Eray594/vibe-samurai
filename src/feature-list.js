@@ -8,6 +8,7 @@ import { Shadow } from './shadow.js';
 
 import { Forge } from './forge.js';
 import { Stealth } from './stealth.js';
+import { Journey } from './journey.js';
 
 export const FEATURES = [
   (game) => new Schools(game),
@@ -16,4 +17,5 @@ export const FEATURES = [
   (game) => new Forge(game),
   (game) => new Shadow(game),
   (game) => new Stealth(game),
+  (game) => new Journey(game),
 ];

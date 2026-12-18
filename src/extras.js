@@ -203,7 +203,7 @@ export class Standoff {
 }
 
 // ------------------------------------------------------------------ perks between waves
-const PERKS = [
+export const PERKS = [
   { name: 'Scharfe Klinge', desc: 'Deine Hiebe schneiden 20 % tiefer', apply: (g) => { g.perk.dmg *= 1.2; } },
   { name: 'Eiserne Haltung', desc: 'Deine Haltung hält 25 % mehr aus', apply: (g) => { g.player.postureMax *= 1.25; } },
   { name: 'Leichtfuß', desc: 'Du bewegst dich 7 % schneller', apply: (g) => { g.player.speedMul *= 1.07; } },

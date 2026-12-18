@@ -55,6 +55,9 @@
 //   unshaken(k)                  return true when opponent k does not lose heart at what just happened near him
 //                                (asked by game.spreadFear for everyone in reach: he has noticed nothing of it)
 //
+// What a feature may reach into besides the hooks: `PERKS` (extras.js, exported for journey.js: a run that outlives a
+// reset of the yard puts its upgrades back by name through `game.perks.picked` + `rebase()`).
+//
 // Fields on a fighter that a feature may set (the fighter itself never does):
 //   k.leftHand     a point in the fighter's own frame (as POSES in combat.js) the left hand goes to instead of the
 //                  long grip or hanging free: something is carried in it (the second sword of schools.js)
