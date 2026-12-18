@@ -77,6 +77,8 @@ export class Stealth {
     this.newBest = false;
     this.advancing = false;
     this.arming = false;
+    this.inside = true;           // begin({ inside: true }) runs one camp inside the mode being played (the journey asks for this)
+    this.host = false;            // ... and such a camp is in the yard right now
     this.plan = null;
     this.over = false; this.won = false; this.ghost = false; this.result = null;
     this.range = 7.5; this.half = 0.85; this.ear = 8;
@@ -127,12 +129,23 @@ export class Stealth {
   begin(opts = {}) {
     const g = this.game;
     this.plan = {
-      night: int(opts.night, 1, 99, 1),
+      night: int(Number.isFinite(opts.level) ? opts.level : opts.night, 1, 99, 1),
       guards: Array.isArray(opts.guards) ? opts.guards : Number.isFinite(opts.guards) ? int(opts.guards, 0, MAX - 1, 5) : null,
       commander: opts.commander === undefined ? null : opts.commander,
       start: opts.start && Number.isFinite(opts.start.x) && Number.isFinite(opts.start.z) ? { x: opts.start.x, z: opts.start.z } : null,
       done: typeof opts.done === 'function' ? opts.done : null,
     };
+    if (opts.inside === true && g.mode !== 'stealth') {
+      // one camp inside another mode: the mode stays, the yard is taken as it is (the caller has just reset it),
+      // and the camp is gone with the next reset of the yard
+      const plan = this.plan;
+      if (this.on) this.leave();
+      this.plan = plan;
+      this.host = true;
+      this.enter();
+      this.spawn();
+      return this;
+    }
     this.arming = true;
     if (g.mode !== 'stealth') g.setMode('stealth'); else g.resetArena();
     return this;
@@ -198,7 +211,7 @@ export class Stealth {
     const g = this.game;
     this.on = false;
     this.clear();
-    this.plan = null; this.arming = false; this.advancing = false;
+    this.plan = null; this.arming = false; this.advancing = false; this.host = false;
     this.phase = 'off';
     this.night = 0; this.cleared = 0;
     this.cones.removeFromParent();
@@ -209,6 +222,7 @@ export class Stealth {
   }
 
   reset() {
+    if (this.host) { this.leave(); return; }        // (a camp inside another mode ends with the yard it stood in)
     this.clear();
     if (!this.on) return;
     if (this.arming) this.arming = false;
@@ -221,7 +235,7 @@ export class Stealth {
     if (!this.on) return;
     this.night = plan ? plan.night : this.night + 1;
     this.advancing = false;
-    g.wave = this.night;
+    if (!this.host) g.wave = this.night;
     const L = this.night;
     this.range = Math.min(11, 7 + 0.5 * L);
     this.half = Math.min(1.15, 0.8 + 0.05 * L);
@@ -370,6 +384,7 @@ export class Stealth {
   // ------------------------------------------------------------------ every frame
   update(dt, liveDt) {
     if (!this.on) return;
+    if (this.host && dt > 0) this.run(dt);             // (inside another mode nobody else keeps its clock)
     const g = this.game, P = g.player;
     if (this.msgT > 0) { this.msgT -= liveDt; if (this.msgT <= 0) this.say('', '', 0); }
     if (dt > 0 && this.phase !== 'off') {

@@ -607,7 +607,7 @@ export class Journey {
 
   /**
    * THE ONE PLACE that talks to the stealth and the battle feature (both are built elsewhere, to a spec):
-   *   game.stealth.begin({ guards, night, commander, onEnd })     one infiltration
+   *   game.stealth.begin({ inside, guards, night, level, commander, onEnd, done })     one infiltration
    *   game.battle.begin({ size, enemyTypes, commander, onEnd })   one battle
    * It is called at the end of a yard reset (every feature's reset() has run, the yard is empty, the player stands
    * at the start, the mode stays 'journey'). What is read back, whichever comes first:
@@ -630,7 +630,7 @@ export class Journey {
       h.ghost = !!res && typeof res === 'object' && res.ghost === true;
     };
     const params = kind === 'camp'
-      ? { guards: 4 + 2 * act, night: true, commander: act >= 1, onEnd }
+      ? { inside: true, guards: 4 + 2 * act, night: true, level: 1 + 2 * act, commander: act >= 1, onEnd, done: onEnd }
       : { size: Math.min(6 + 3 * act, f.sizeFor?.() ?? 99), enemyTypes: POOL[act].slice(), commander: act >= 2, onEnd };      // (never more men than this machine and this map are given)
     try { if (f.begin(params) === false) return null; } catch { return null; }
     h.stale = f.won === true || f.lost === true || f.failed === true || f.over === true;      // (left over from an earlier one: not this one's outcome)

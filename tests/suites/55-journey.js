@@ -4,6 +4,10 @@
 // and when is forced.
 begin(); step(10);
 const J = g.journey, KEY = 'vibesamurai.journey', BEST = 'vibesamurai.best.journey';
+// (this suite walks the roads of fixed seals as they are without night camps and field battles; the real features
+// come back in their own block further down)
+const realStealth = g.stealth, realBattle = g.battle;
+delete g.stealth; delete g.battle;
 const { makeRoad, checkRoad, KINDS, seedText } = await import('/src/journey-map.js');
 const { fit, cleanRun, JOURNEY_VERSION } = await import('/src/journey.js');
 const { Injuries, ZONES } = await import('/src/injury.js');
@@ -516,8 +520,6 @@ check('Wunden bleiben: auch im nächsten Kampf', J.phase === 'fight' && Math.abs
 
 // ---------------------------------------------------------------- stealth and battle: other features, if they are there
 {
-  const realStealth = g.stealth, realBattle = g.battle;
-  delete g.stealth; delete g.battle;
   check('Ohne Schleich- und Schlacht-Feature: keine Lager, keine Schlachten', !J.offers().camp && !J.offers().battle && [1, 2, 3, 4, 5, 6, 7, 8].every((s) => !makeRoad(s, J.offers()).nodes.some((n) => n.kind === 'camp' || n.kind === 'battle')));
   const calls = [];
   const stealth = g.stealth = { inside: true, begin(p) { calls.push(['camp', p]); this.end = p.onEnd; for (let i = 0; i < 2; i++) g.spawnFighter(1, 'ashigaru').brain.update = () => {}; } };
@@ -580,15 +582,40 @@ check('Wunden bleiben: auch im nächsten Kampf', J.phase === 'fight' && Math.abs
   check('Lehnt es ab (false): ebenso', J.phase === 'fight' && foes().length === 1);
   winNode();
   // ---- the feature vanished after the road was drawn
-  g.stealth = realStealth; g.battle = realBattle; if (!realStealth) delete g.stealth; if (!realBattle) delete g.battle;
+  delete g.stealth; delete g.battle;
   goto(find('camp'));
   check('Fehlt das Feature inzwischen: ebenso', J.phase === 'fight' && foes().length === 1 && find('camp') && !J.offers().camp);
   winNode();
   check('… und gewonnen geht es weiter', J.phase === 'road');
   check('Bei alledem ist kein Fehler stehen geblieben', sane() === '', sane());
+  if (realStealth) g.stealth = realStealth;
+  if (realBattle) g.battle = realBattle;
+  // ---- the real stealth feature: a night camp inside the journey
+  if (realStealth) {
+    check('Das echte Schleich-Feature kann ein Lager in einer Reise stellen', J.offers().camp === true);
+    J.start(seedWith(['camp'])); step(3);
+    const nc = goto(find('camp'));
+    step(30);
+    check('Nachtlager (echt): die Reise bleibt der Modus, das Lager steht, es ist Nacht', g.mode === 'journey' && J.phase === 'ext' && g.stealth.on && g.stealth.host && foes().length >= 3 && g.weather.key === 'night' && $('stealth').classList.contains('show'),
+      [g.mode, J.phase, g.stealth.on, g.stealth.host, foes().length, g.weather.key]);
+    check('… die Wachen haben nichts bemerkt, und die Etappenzahl der Reise ist nicht überschrieben', !g.stealth.alarm && foes().every((e) => !!e.stRec), [g.stealth.alarm, g.wave]);
+    const monC = J.trip.mon;
+    for (let i = 0; i < 1500 && J.phase !== 'road'; i += 10) { P.iframeT = 99; killAll(); step(10); }
+    check('… alle Wachen gefallen: weiter auf der Straße, mit Lohn, und vom Lager bleibt nichts', J.phase === 'road' && J.trip.at === nc.id && J.trip.mon > monC && !g.stealth.on && !g.stealth.host && !$('stealth').classList.contains('show') && g.npcs.length === 0 && g.mode === 'journey' && !P.sneak,
+      [J.phase, J.trip.mon - monC, g.stealth.on, g.stealth.host, g.npcs.length]);
+    check('… und kein Fehler ist stehen geblieben', sane() === '', sane());
+    // the player falls in the camp: the journey ends as anywhere, the camp is cleared with the next yard
+    J.start(seedWith(['camp'])); step(3);
+    goto(find('camp')); step(20);
+    P.iframeT = 0; P.inj.wound('torso', 9, 'cut', 0); step(60);
+    check('Im Nachtlager gefallen: die Reise ist vorbei wie überall', g.runOver === true && stored() === null, [g.runOver, J.phase]);
+    step(420);
+    J.start(seedWith(['camp'])); step(5);
+    check('… und nach dem Neubeginn ist vom Lager nichts mehr da', !g.stealth.on && !g.stealth.host && !$('stealth').classList.contains('show') && sane() === '', [g.stealth.on, sane()]);
+  }
   // ---- the real battle feature, fought inside the journey
   if (realBattle) {
-    check('Die echte Schlacht kann in einer Reise geschlagen werden', J.offers().battle === true && !J.offers().camp);
+    check('Die echte Schlacht kann in einer Reise geschlagen werden', J.offers().battle === true);
     J.start(seedWith(['battle'])); step(3);
     const nb = goto(find('battle'));
     step(30);
