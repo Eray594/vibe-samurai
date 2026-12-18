@@ -84,6 +84,7 @@ else {
   let seed = 9; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   plan.push([0.1, 'eval:game.runT = 150; game.player.iframeT = 0']);                     // late in a chaos run: they pour in
   plan.push([0.2, 'down:KeyW']);
+  if (flag('--also', '')) plan.push([0.5, 'eval:' + flag('--also', '')]);      // (something of one's own on top of the standard session, e.g. a profiler)
   for (let t = 8; t < SECONDS; t += 7) plan.push([t, 'eval:game.weather.next(); if (game.defense.active && game.defense.phase === "build") { game.defense.money = 900; for (const k of ["spear", "archer", "tower", "spikes", "oil", "barricade"]) game.defense.buy(k); game.defense.startWave(); }']);
   for (let t = 1; t < SECONDS; t += 0.25) {
     const r = rnd();

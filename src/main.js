@@ -553,6 +553,8 @@ class Game {
     document.body.dataset.playing = mode;
     this.fitBar?.();
     this.resetArena();
+    // (a mode just began: a yard being filled is not the rate to judge the graphics by, and a step down costs a freeze of its own)
+    if (this.quality) { this.quality.settleT = Math.max(this.quality.settleT || 0, 5); this.quality.badT = 0; }
   }
 
   attackTokens(team) {
