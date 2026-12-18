@@ -749,3 +749,30 @@ body[data-playing="stealth"] #nem-banner { top: calc(var(--bar, 100px) + 74px); 
 .tag .st-aw.m1 u { width: 12%; } .tag .st-aw.m2 u { width: 25%; } .tag .st-aw.m3 u { width: 37%; } .tag .st-aw.m4 u { width: 50%; }
 .tag .st-aw.m5 u { width: 62%; } .tag .st-aw.m6 u { width: 75%; } .tag .st-aw.m7 u { width: 87%; } .tag .st-aw.m8 u { width: 100%; }
 .tag.st-boss .nm { opacity: .95; color: var(--gold); letter-spacing: 2px; }
+/* ---- battle: the slim bar with both sides' strength and morale, and the mode's card */
+#battle-hud {
+  position: fixed; left: 50%; top: calc(var(--bar, 100px) + 12px); transform: translateX(-50%); display: none; flex-direction: column; align-items: center; gap: 3px;
+  max-width: calc(100vw - 32px); padding: 5px 26px 6px; pointer-events: none; z-index: 4; white-space: nowrap; text-shadow: 0 0 6px #000;
+  background: linear-gradient(90deg, rgba(12,10,10,0), rgba(12,10,10,0.72) 18%, rgba(12,10,10,0.72) 82%, rgba(12,10,10,0));
+  border-top: 1px solid rgba(201,161,79,0.35); border-bottom: 1px solid rgba(201,161,79,0.35);
+}
+#battle-hud.show { display: flex; }
+#battle-hud .bt-row { display: flex; align-items: center; gap: 10px; }
+#battle-hud .bt-n { min-width: 22px; font-weight: normal; font-size: 18px; color: var(--ink); text-align: center; }
+#battle-hud .bt-n.own { color: #9fc0f0; }
+#battle-hud .bt-n.foe { color: #f0a09a; }
+#battle-hud .bt-bar { position: relative; display: block; width: 150px; height: 7px; background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.16); overflow: hidden; }
+#battle-hud .bt-bar i { position: absolute; top: 0; bottom: 0; width: 100%; transition: width .4s; }
+#battle-hud .bt-bar.own i { right: 0; background: linear-gradient(90deg, #2c4f86, #5d8fd6); }
+#battle-hud .bt-bar.foe i { left: 0; background: linear-gradient(90deg, #c8413c, #7c1a1c); }
+#battle-hud .bt-bar.low { border-color: rgba(255,200,120,0.75); }
+#battle-hud .bt-name { min-width: 104px; text-align: center; font-style: normal; font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); }
+#battle-hud .bt-order { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+#battle-hud .bt-order kbd { font-size: 10px; }
+#battle-hud .bt-res { display: none; font-size: 15px; letter-spacing: 3px; text-transform: uppercase; color: var(--ink); }
+#battle-hud .bt-res.show { display: block; }
+body.cine #battle-hud { opacity: 0; }
+body.touch #battle-hud .bt-order { display: none; }
+@media (max-width: 700px), (max-height: 480px) { #battle-hud { padding: 2px 14px 3px; gap: 1px; } #battle-hud .bt-bar { width: 84px; } #battle-hud .bt-name { min-width: 84px; font-size: 11px; letter-spacing: 2px; } #battle-hud .bt-n { font-size: 15px; } }
+.mode-card[data-mode="battle"] { border-top-color: #b07a3a; }
+.mode-card[data-mode="battle"] i { color: var(--gold); }

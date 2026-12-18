@@ -325,8 +325,9 @@ export class Replay {
     this.look = new THREE.Vector3();
   }
 
-  objects() {
-    const g = this.game, list = [];
+  objects(list = []) {
+    const g = this.game;
+    list.length = 0;
     for (const k of g.fighters) {
       for (const n in k.parts) list.push(k.parts[n]);
       if (k.weapon) list.push(k.weapon.mesh);
@@ -341,14 +342,17 @@ export class Replay {
   record(dt) {
     if (!this.enabled) { if (this.frames.length) this.frames = []; this.pendingT = 0; return; }      // switched off: nothing to keep
     this.clockT += dt;
-    const objs = this.objects();
-    const data = new Float32Array(objs.length * 8);
+    // (the frame that fell off the far end of the record is written over, rather than a new one made sixty times a second)
+    const old = this.spare;
+    this.spare = null;
+    const objs = this.objects(old?.objs);
+    const data = old && old.data.length === objs.length * 8 ? old.data : new Float32Array(objs.length * 8);
     for (let i = 0, j = 0; i < objs.length; i++, j += 8) {
       const o = objs[i], p = o.position, q = o.quaternion;
       data[j] = p.x; data[j + 1] = p.y; data[j + 2] = p.z; data[j + 3] = q.x; data[j + 4] = q.y; data[j + 5] = q.z; data[j + 6] = q.w; data[j + 7] = o.visible ? 1 : 0;
     }
-    this.frames.push({ t: this.clockT, objs, data });
-    while (this.frames.length && this.clockT - this.frames[0].t > REPLAY_KEEP) this.frames.shift();
+    if (old) { old.t = this.clockT; old.objs = objs; old.data = data; this.frames.push(old); } else this.frames.push({ t: this.clockT, objs, data });
+    while (this.frames.length && this.clockT - this.frames[0].t > REPLAY_KEEP) this.spare = this.frames.shift();
     if (this.pendingT > 0) {
       this.pendingT -= dt;
       if (this.pendingT <= 0) this.begin();

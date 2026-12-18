@@ -355,6 +355,13 @@ export const EN = {
   'Etappe geschafft': 'Stage cleared', 'Die Garde des Daimyō!': 'The daimyō\'s guard!', 'Ein Erzfeind versperrt den Weg': 'A nemesis blocks the road',
   'Über die Grenze': 'Across the border', 'Erreiche auf der Rōnin-Reise den zweiten Akt': 'Reach the second act of the Rōnin\'s Journey',
   'Herr der Straße': 'Lord of the road', 'Vollende die Rōnin-Reise': 'Complete the Rōnin\'s Journey',
+  // ---- battle
+  'Schlacht': 'Battle', 'Schlacht #': 'Battle #',
+  'Zwei Schlachtreihen, du stehst in einer. Wer den Anführer oder zu viele Männer verliert, bricht und flieht.':
+    'Two battle lines, and you stand in one. Whoever loses the commander or too many men breaks and runs.',
+  'Befehl': 'Order', 'Angriff': 'Attack', 'Stellung halten': 'Hold the line', 'Zu mir': 'To me', 'Moral': 'Morale',
+  'ANGRIFF!': 'CHARGE!', 'SIEG!': 'VICTORY!', 'DER FEIND WANKT!': 'THE ENEMY WAVERS!', 'DEINE LINIE WANKT!': 'YOUR LINE WAVERS!',
+  'DER FEIND FLIEHT!': 'THE ENEMY FLEES!', 'DEINE LINIE BRICHT!': 'YOUR LINE BREAKS!', 'EUER TAISHŌ IST GEFALLEN!': 'YOUR TAISHŌ HAS FALLEN!',
 };
 
 /** Last resort for texts put together in ways not listed above: words that are safe to swap on their own. */

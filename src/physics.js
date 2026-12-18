@@ -45,11 +45,45 @@ export function createWorld() {
   // Arm colliders exist so blades can hit arms. Against walls and edges they only snag (a hand
   // resting on a ledge would hold the whole body up), so nothing that does not move collides with them.
   const addBody = world.addBody.bind(world);
+  const m = materials;
+  // Things lying about (crates, jars, splinters, cut straw) come to rest and are then left out of the solver until
+  // something touches or pushes them: at rest they were most of the contacts in the yard, every step. Only they
+  // may sleep; a fighter, a blade or a limb is held up by forces and must never doze off.
+  const resters = world.resters = [];
+  world.allowSleep = true;
   world.addBody = (b) => {
     if (b.mass === 0) for (const s of b.shapes) s.collisionFilterMask = ~ARM_SHAPE_GROUP;
+    b.allowSleep = b.mass > 0 && b.type === CANNON.Body.DYNAMIC && (b.material === m.wood || b.material === m.ground);
+    if (b.allowSleep) { b.sleepSpeedLimit = 0.12; b.sleepTimeLimit = 0.8; resters.push(b); }
     return addBody(b);
   };
-  const m = materials;
+  const removeBody = world.removeBody.bind(world);
+  world.removeBody = (b) => {
+    const i = resters.indexOf(b);
+    if (i >= 0) resters.splice(i, 1);
+    // (whatever lay on it, or leaned against it, must fall now; nothing lies on a blade, an arrow or a man)
+    if (i >= 0 || b.mass === 0) {
+      for (let j = 0; j < resters.length; j++) {
+        const r = resters[j];
+        if (r.sleepState !== CANNON.Body.AWAKE && Math.abs(r.position.x - b.position.x) < 3 && Math.abs(r.position.z - b.position.z) < 3) r.wakeUp();
+      }
+    }
+    return removeBody(b);
+  };
+  const stepWorld = world.step.bind(world);
+  world.step = (h) => {
+    // (set moving from outside: a kick, a blow, a gust writes a velocity or a force without asking whether it sleeps)
+    for (let j = 0; j < resters.length; j++) {
+      const b = resters[j];
+      if (b.sleepState !== CANNON.Body.SLEEPING) { b.restAt = null; continue; }
+      const v = b.velocity, a = b.angularVelocity, f = b.force, p = b.position;
+      // (or put somewhere else by hand)
+      if (!b.restAt) b.restAt = [p.x, p.y, p.z];
+      if (v.x !== 0 || v.y !== 0 || v.z !== 0 || a.x !== 0 || a.y !== 0 || a.z !== 0 || f.x !== 0 || f.y !== 0 || f.z !== 0
+        || p.x !== b.restAt[0] || p.y !== b.restAt[1] || p.z !== b.restAt[2]) { b.restAt = null; b.wakeUp(); }
+    }
+    return stepWorld(h);
+  };
   const add = (a, b, friction, restitution) =>
     world.addContactMaterial(new CANNON.ContactMaterial(a, b, { friction, restitution }));
   add(m.metal, m.metal, 0.15, 0.35);
