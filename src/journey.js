@@ -154,8 +154,9 @@ export class Journey {
     const g = this.game;
     return {
       shadow: typeof g.shadow?.spawn === 'function' && typeof g.shadow?.entries === 'function',
-      camp: typeof g.stealth?.begin === 'function',
-      battle: typeof g.battle?.begin === 'function',
+      // (only a feature that says it can run inside another mode: `inside: true`. One that switches to its own mode would end the journey.)
+      camp: g.stealth?.inside === true && typeof g.stealth?.begin === 'function',
+      battle: g.battle?.inside === true && typeof g.battle?.begin === 'function',
       nemesis: typeof g.nemesis?.take === 'function' && typeof g.nemesis?.spawn === 'function' && !!g.nemesis.take(),
     };
   }
@@ -620,7 +621,7 @@ export class Journey {
    */
   outside(kind, node, rnd) {
     const g = this.game, f = kind === 'camp' ? g.stealth : g.battle, act = node.act;
-    if (!f || typeof f.begin !== 'function') return null;
+    if (!f || f.inside !== true || typeof f.begin !== 'function') return null;
     const h = { f, kind, done: false, won: false, ghost: false, stale: false, seen: false, idle: 0 };
     const onEnd = (res) => {
       if (h.done) return;

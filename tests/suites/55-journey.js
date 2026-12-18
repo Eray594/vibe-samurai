@@ -518,8 +518,9 @@ check('Wunden bleiben: auch im nächsten Kampf', J.phase === 'fight' && Math.abs
 {
   check('Ohne Schleich- und Schlacht-Feature: keine Lager, keine Schlachten', !J.offers().camp && !J.offers().battle && [1, 2, 3, 4, 5, 6, 7, 8].every((s) => !makeRoad(s, J.offers()).nodes.some((n) => n.kind === 'camp' || n.kind === 'battle')));
   const calls = [];
-  const stealth = g.stealth = { begin(p) { calls.push(['camp', p]); this.end = p.onEnd; for (let i = 0; i < 2; i++) g.spawnFighter(1, 'ashigaru').brain.update = () => {}; } };
-  const battle = g.battle = { won: false, over: false, begin(p) { calls.push(['battle', p]); g.spawnFighter(1, 'ronin').brain.update = () => {}; } };
+  const realStealth = g.stealth, realBattle = g.battle;
+  const stealth = g.stealth = { inside: true, begin(p) { calls.push(['camp', p]); this.end = p.onEnd; for (let i = 0; i < 2; i++) g.spawnFighter(1, 'ashigaru').brain.update = () => {}; } };
+  const battle = g.battle = { inside: true, won: false, over: false, begin(p) { calls.push(['battle', p]); g.spawnFighter(1, 'ronin').brain.update = () => {}; } };
   check('Mit beiden: die Straße darf durch Lager und Schlacht führen', J.offers().camp && J.offers().battle);
   const seed = seedWith(['camp', 'battle']);
   J.start(seed); step(3);
@@ -578,7 +579,7 @@ check('Wunden bleiben: auch im nächsten Kampf', J.phase === 'fight' && Math.abs
   check('Lehnt es ab (false): ebenso', J.phase === 'fight' && foes().length === 1);
   winNode();
   // ---- the feature vanished after the road was drawn
-  delete g.stealth; delete g.battle;
+  g.stealth = realStealth; g.battle = realBattle; if (!realStealth) delete g.stealth; if (!realBattle) delete g.battle;
   goto(find('camp'));
   check('Fehlt das Feature inzwischen: ebenso', J.phase === 'fight' && foes().length === 1 && find('camp') && !J.offers().camp);
   winNode();
