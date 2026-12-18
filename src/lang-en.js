@@ -320,8 +320,8 @@ export const EN = {
   'liebt Drehhiebe': 'loves spinning cuts', 'liebt schwere Hiebe': 'loves heavy blows', 'vielseitig': 'varied', 'lange Ketten': 'long chains', 'tritt gern': 'likes to kick',
   // ---- battle
   'Schlacht': 'Battle', 'Schlacht #': 'Battle #',
-  'Zwei Schlachtreihen, du stehst in einer davon. Fällt der Anführer oder verliert eine Seite zu viele, bricht sie und flieht. Jede gewonnene Schlacht bringt eine größere.':
-    'Two battle lines, and you stand in one of them. A side that loses its commander or too many men breaks and runs. Every battle won brings a bigger one.',
+  'Zwei Schlachtreihen, du stehst in einer. Wer den Anführer oder zu viele Männer verliert, bricht und flieht.':
+    'Two battle lines, and you stand in one. Whoever loses the commander or too many men breaks and runs.',
   'Befehl': 'Order', 'Angriff': 'Attack', 'Stellung halten': 'Hold the line', 'Zu mir': 'To me', 'Moral': 'Morale',
   'ANGRIFF!': 'CHARGE!', 'SIEG!': 'VICTORY!', 'DER FEIND WANKT!': 'THE ENEMY WAVERS!', 'DEINE LINIE WANKT!': 'YOUR LINE WAVERS!',
   'DER FEIND FLIEHT!': 'THE ENEMY FLEES!', 'DEINE LINIE BRICHT!': 'YOUR LINE BREAKS!', 'EUER TAISHŌ IST GEFALLEN!': 'YOUR TAISHŌ HAS FALLEN!',

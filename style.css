@@ -611,22 +611,5 @@ body.cine #shadow-hud { opacity: 0; }
 body.cine #battle-hud { opacity: 0; }
 body.touch #battle-hud .bt-order { display: none; }
 @media (max-width: 700px), (max-height: 480px) { #battle-hud { padding: 2px 14px 3px; gap: 1px; } #battle-hud .bt-bar { width: 84px; } #battle-hud .bt-name { min-width: 84px; font-size: 11px; letter-spacing: 2px; } #battle-hud .bt-n { font-size: 15px; } }
-@media (min-width: 641px) {
-  .mode-card[data-mode="battle"] { flex: 1 1 100%; max-width: none; flex-direction: row; align-items: center; gap: 14px; padding: 7px 16px; text-align: left; border-top-color: #b07a3a; }
-  .mode-card[data-mode="battle"] i { font-size: 28px; color: var(--gold); }
-  .mode-card[data-mode="battle"] b { white-space: nowrap; }
-  .mode-card[data-mode="battle"] span { flex: 1; }
-  .mode-card[data-mode="battle"] .rec { margin: 0; white-space: nowrap; }
-}
-.mode-card i { grid-row: 1 / span 3; align-self: center; justify-self: center; font-size: 32px; }
-.mode-card b { font-size: 15.5px; letter-spacing: 1.6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mode-card span { font-size: 12.5px; line-height: 1.35; }
-.mode-card .rec { margin-top: 2px; min-height: 0; font-size: 11.5px; }
-.mode-card .rec:empty { display: none; }
-.mode-card[data-mode="shadow"] { border-top-color: #6a5ab0; }
-.mode-card[data-mode="shadow"] i { color: #a99be0; }
-@media (max-width: 900px) { #mode-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { #mode-cards { grid-template-columns: minmax(0, 1fr); } }
-@media (max-height: 480px) { .mode-card { min-height: 0; padding: 6px 10px; } .mode-card i { font-size: 26px; } #overlay h1 { font-size: 28px; } }
-/* (scroll bars in the game's own colours: the bright system bar tore a hole into the dark panels) */
-#overlay .card, #menu .card, #menu, #help { scrollbar-width: thin; scrollbar-color: #5a4636 transparent; }
+.mode-card[data-mode="battle"] { border-top-color: #b07a3a; }
+.mode-card[data-mode="battle"] i { color: var(--gold); }

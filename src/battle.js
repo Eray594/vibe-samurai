@@ -111,7 +111,7 @@ export class Battle {
     this.modes = {
       battle: {
         name: 'Schlacht', call: 'SCHLACHT', run: true, coop: true, nemesis: true,
-        card: { glyph: '戦', title: 'Schlacht', text: 'Zwei Schlachtreihen, du stehst in einer davon. Fällt der Anführer oder verliert eine Seite zu viele, bricht sie und flieht. Jede gewonnene Schlacht bringt eine größere.' },
+        card: { glyph: '戦', title: 'Schlacht', text: 'Zwei Schlachtreihen, du stehst in einer. Wer den Anführer oder zu viele Männer verliert, bricht und flieht.' },
       },
     };
     this.on = false;
