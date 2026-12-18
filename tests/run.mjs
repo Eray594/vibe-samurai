@@ -83,7 +83,8 @@ const BASE = `http://127.0.0.1:${port}/index.html`;
 async function browser(n) {
   const dbg = dbg0 + n, profile = mkdtempSync(join(tmpdir(), 'vibe-samurai-test-'));
   const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${dbg}`, `--user-data-dir=${profile}`, '--window-size=1280,720',
-    '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--mute-audio', '--no-first-run', '--no-sandbox', '--disable-extensions', 'about:blank'], { stdio: 'ignore' });
+    // (GPU=1: the real graphics card; the software renderer is what CI has, and some Chrome versions hang in it on a Mac)
+    ...(process.env.GPU ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--enable-unsafe-swiftshader', '--use-angle=swiftshader']), '--mute-audio', '--no-first-run', '--no-sandbox', '--disable-extensions', 'about:blank'], { stdio: 'ignore' });
   const b = { chrome, profile, errors: [] };
   browsers.push(b);
   let wsUrl;

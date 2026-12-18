@@ -20,7 +20,7 @@ jobs:
   test:
     name: Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,8 +39,8 @@ jobs:
           # zweiter Start bei laufendem Spiel darf nicht abstürzen
           NO_BROWSER=1 PORT=8765 bash start.sh
       - name: Spiel im Browser (headless Chrome)
-        # vier Kerne: vier Browser nebeneinander; die Suiten sind mit den neuen Modi mehr als doppelt so viele geworden
-        run: JOBS=4 LIMIT_MIN=45 node tests/run.mjs
+        # zwei Browser nebeneinander (vier ließen zeitabhängige Prüfungen kippen); dafür ein langes Limit
+        run: JOBS=2 LIMIT_MIN=80 node tests/run.mjs
 
   deploy:
     name: Live stellen
