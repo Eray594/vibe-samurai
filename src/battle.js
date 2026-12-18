@@ -136,6 +136,7 @@ export class Battle {
     this.slots = [[], []];
     this.backZ = 10;
     this.flags = [];              // standards planted behind the lines
+    this.inside = true;           // begin() runs one battle in whatever mode is being played (the journey asks for this)
     this.kept = null;             // the game's settings as they were before the battle changed them
     this.hudText = '';
     this.resText = '';

@@ -516,9 +516,10 @@ check('Wunden bleiben: auch im nächsten Kampf', J.phase === 'fight' && Math.abs
 
 // ---------------------------------------------------------------- stealth and battle: other features, if they are there
 {
+  const realStealth = g.stealth, realBattle = g.battle;
+  delete g.stealth; delete g.battle;
   check('Ohne Schleich- und Schlacht-Feature: keine Lager, keine Schlachten', !J.offers().camp && !J.offers().battle && [1, 2, 3, 4, 5, 6, 7, 8].every((s) => !makeRoad(s, J.offers()).nodes.some((n) => n.kind === 'camp' || n.kind === 'battle')));
   const calls = [];
-  const realStealth = g.stealth, realBattle = g.battle;
   const stealth = g.stealth = { inside: true, begin(p) { calls.push(['camp', p]); this.end = p.onEnd; for (let i = 0; i < 2; i++) g.spawnFighter(1, 'ashigaru').brain.update = () => {}; } };
   const battle = g.battle = { inside: true, won: false, over: false, begin(p) { calls.push(['battle', p]); g.spawnFighter(1, 'ronin').brain.update = () => {}; } };
   check('Mit beiden: die Straße darf durch Lager und Schlacht führen', J.offers().camp && J.offers().battle);
@@ -585,6 +586,18 @@ check('Wunden bleiben: auch im nächsten Kampf', J.phase === 'fight' && Math.abs
   winNode();
   check('… und gewonnen geht es weiter', J.phase === 'road');
   check('Bei alledem ist kein Fehler stehen geblieben', sane() === '', sane());
+  // ---- the real battle feature, fought inside the journey
+  if (realBattle) {
+    check('Die echte Schlacht kann in einer Reise geschlagen werden', J.offers().battle === true && !J.offers().camp);
+    J.start(seedWith(['battle'])); step(3);
+    const nb = goto(find('battle'));
+    step(30);
+    check('Feldschlacht (echt): die Reise bleibt der Modus, zwei Linien stehen im Feld', g.mode === 'journey' && J.phase === 'ext' && g.battle.on && foes().length >= 3 && g.npcs.some((e) => e.team === 0), [g.mode, J.phase, g.battle.on, foes().length]);
+    const monB = J.trip.mon;
+    for (let i = 0; i < 1500 && J.phase !== 'road'; i += 10) { P.iframeT = 99; killAll(); step(10); }
+    check('… gewonnen: weiter auf der Straße, mit Lohn, und vom Heer bleibt nichts im Hof', J.phase === 'road' && J.trip.at === nb.id && J.trip.mon > monB && !g.battle.on && g.npcs.length === 0, [J.phase, J.trip.mon - monB, g.battle.on, g.npcs.length]);
+    check('… und kein Fehler ist stehen geblieben', sane() === '', sane());
+  }
 }
 
 // ---------------------------------------------------------------- a second player
@@ -637,7 +650,7 @@ for (const seed of [1, 987654321, 31337]) {
     if (J.panel === 'road') { const i = Math.floor(rnd() * J.opts.length); kinds.push(J.opts[i].node.kind); tap('Digit' + (i + 1), 3); }
     else if (J.panel === 'visit') { tap('Digit' + (1 + Math.floor(rnd() * 3)), 3); if (J.panel === 'visit' && rnd() < 0.5) tap('Enter', 3); }
     else if (J.phase === 'perk') tap('Digit' + (1 + Math.floor(rnd() * 3)), 3);
-    else if (J.phase === 'fight' || J.phase === 'breath') { P.iframeT = 99; g.standoff.cancel(); killAll(); step(20); }
+    else if (J.phase === 'fight' || J.phase === 'breath' || J.phase === 'ext') { P.iframeT = 99; g.standoff.cancel(); killAll(); step(20); }
     else stuck = `${J.phase}/${J.panel}`;
     if (!stuck && n % 10 === 0) stuck = sane();
   }

@@ -611,7 +611,7 @@ export class Journey {
    *   game.battle.begin({ size, enemyTypes, commander, onEnd })   one battle
    * It is called at the end of a yard reset (every feature's reset() has run, the yard is empty, the player stands
    * at the start, the mode stays 'journey'). What is read back, whichever comes first:
-   *   - onEnd(result) called once: result true / false, or { won, ghost }
+   *   - onEnd(result) called once: result true / false, 'won' / 'lost', or { won, ghost }
    *   - fields on the feature, looked at every frame: won === true; or lost / failed / over === true (won as it then stands);
    *     ghost === true (stealth: never seen) pays a little more
    *   - neither: once it had opponents (team 1) in the yard and none is left for EXT_IDLE seconds, it counts as won
@@ -626,12 +626,12 @@ export class Journey {
     const onEnd = (res) => {
       if (h.done) return;
       h.done = true;
-      h.won = res === true || (!!res && typeof res === 'object' && res.won === true);
+      h.won = res === true || res === 'won' || (!!res && typeof res === 'object' && res.won === true);
       h.ghost = !!res && typeof res === 'object' && res.ghost === true;
     };
     const params = kind === 'camp'
       ? { guards: 4 + 2 * act, night: true, commander: act >= 1, onEnd }
-      : { size: 6 + 3 * act, enemyTypes: POOL[act].slice(), commander: act >= 2, onEnd };
+      : { size: Math.min(6 + 3 * act, f.sizeFor?.() ?? 99), enemyTypes: POOL[act].slice(), commander: act >= 2, onEnd };      // (never more men than this machine and this map are given)
     try { if (f.begin(params) === false) return null; } catch { return null; }
     h.stale = f.won === true || f.lost === true || f.failed === true || f.over === true;      // (left over from an earlier one: not this one's outcome)
     return h;

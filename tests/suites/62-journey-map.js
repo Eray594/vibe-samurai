@@ -39,7 +39,7 @@ for (const seed of [7, 2024]) {
     if (J.panel === 'road') tap('Digit' + (1 + Math.floor(rnd() * J.opts.length)), 3);
     else if (J.panel === 'visit') { tap('Digit' + (1 + Math.floor(rnd() * 3)), 3); if (J.panel === 'visit' && rnd() < 0.5) tap('Enter', 3); }
     else if (J.phase === 'perk') tap('Digit' + (1 + Math.floor(rnd() * 3)), 3);
-    else if (J.phase === 'fight' || J.phase === 'breath') { P.iframeT = 99; g.standoff.cancel(); if (P.fell || !g.arena.solidAt(P.core.position.x, P.core.position.z)) stuck = 'der Spieler ist gefallen'; killAll(); step(20); }
+    else if (J.phase === 'fight' || J.phase === 'breath' || J.phase === 'ext') { P.iframeT = 99; g.standoff.cancel(); if (P.fell || !g.arena.solidAt(P.core.position.x, P.core.position.z)) stuck = 'der Spieler ist gefallen'; killAll(); step(20); }
     else stuck = `${J.phase}/${J.panel}`;
     if (!stuck && n % 10 === 0) stuck = sane();
   }
